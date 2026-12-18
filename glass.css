@@ -1,0 +1,42 @@
+body{background:#f2f3f6 url(paper.webp) center/cover fixed;--w:min(84vw,132vh,1450px);--glass:inset 0 2px 2px white,inset 1px 0 3px #69708080,inset -2px -2px 3px #595e6955,inset 0 0 10px white,0 2px 1px #fff,0 13px 22px -9px #383e5150}
+header,.plate,.tabs a,.tile,section:not(#home){border:1px solid #ffffffd9;box-shadow:var(--glass);background:linear-gradient(123deg,#ffffff63,#e6e8ee35 46%,#fff7);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+header{width:var(--w);margin:4vh auto 0;border-radius:80px;padding:10px 2.6%;z-index:1}
+.brand{font:clamp(16px,1.55vw,27px) YeounKR,Georgia;letter-spacing:.16em;display:flex;align-items:center;gap:15px}
+.brand i{width:37px;height:14px;border:1px solid;border-radius:100%;transform:rotate(-26deg);position:relative}
+.brand i:before,.brand i:after{content:'';position:absolute;width:7px;height:7px;top:3px;border-radius:50%;background:currentColor;left:-3px}.brand i:after{left:auto;right:-3px}
+nav{gap:2.8vw}header .btn{background:#fff4;box-shadow:var(--glass);padding:9px 19px;gap:10px}
+#home:before,#home:after{display:none}
+.stage{position:relative;width:var(--w);aspect-ratio:1.76;container-type:inline-size;margin:4vh auto}
+.plate{position:absolute;inset:0 15% 20% 0;border-radius:4cqw;display:grid;place-items:center;padding-bottom:8%;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#home h1{width:60%;filter:drop-shadow(0 12px 9px #343b5025)}
+.tabs{position:absolute;right:-2%;top:12%;width:23%;display:grid;gap:2cqw}
+.tabs a,.tile{display:flex;align-items:center;transition:transform .35s,box-shadow .35s}
+.tabs a{border-radius:8cqw 8cqw 4cqw 8cqw;padding:1cqw 1.7cqw;gap:1.35cqw;font:2.4cqw YeounKR,Georgia;background:linear-gradient(135deg,#ffffff99,#dfe1e774,#ffffffb0)}
+.tabs svg{width:5cqw;height:5cqw;border-radius:100%;background:#fff6;padding:1.1cqw;box-shadow:0 0 12px white,inset 0 0 7px white,0 2px 3px #0001;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.tiles{position:absolute;left:12%;bottom:0;width:45%;display:flex;gap:8%}
+.tile{width:46%;aspect-ratio:.85;position:relative;overflow:hidden;border-radius:2.2cqw;align-items:end;justify-content:space-between;padding:1.3cqw;font:italic 2cqw YeounKR,Georgia;border-color:transparent;
+ background:linear-gradient(180deg,transparent 59%,#f8fafc55 76%,#f8fafcc9 100%) padding-box,var(--art) center var(--focus,50%)/cover no-repeat padding-box,linear-gradient(145deg,#fff,#e1e5ebb3 46%,#ffffffde 75%,#c6ccd58c) border-box;
+ box-shadow:inset 0 0 5px #ffffffba,0 1px 3px #49576a17,0 10px 22px -9px #38465238}
+.tile[href="#board"]{--focus:40%}
+.tile:is(:hover,:focus-visible){transform:translateY(-5px);box-shadow:inset 0 0 6px #fff,0 15px 28px -10px #38465252}
+.tile small,.tile span{color:inherit;font:1.18cqw YeounKR,Georgia}.tile span{font:1.6cqw YeounKR,Arial}
+.tabs a:is(:hover,:focus-visible){transform:translateY(-5px);box-shadow:var(--glass),0 12px 26px #38465225}
+body:has(#home:not([hidden])) footer{display:none}
+section:not(#home){background:#ffffffe6;border-radius:32px;margin:4vh auto 0;padding:4%;min-height:0;width:min(var(--w),1020px)}
+footer{padding-block:18px}
+textarea,select{display:block;font:inherit;padding:14px;width:100%;border:1px solid #cdd0d7;border-radius:14px;margin:12px 0 20px;background:#fff;color:inherit}
+textarea{min-height:160px;resize:vertical}button{cursor:pointer}output{margin-left:10px;font-size:13px}
+@media(max-width:1000px){body{--w:91vw}nav{gap:1.8vw}nav a{font-size:11px}}
+@media(max-width:820px){
+header{border-radius:26px;margin-top:3svh;padding:12px 5% 1px;row-gap:2px}nav{gap:0}nav a{font-size:clamp(9px,2.6vw,13px)}
+section:not(#home){padding:25px 6%;margin-top:22px}h2{font-size:40px}.lead{font-size:22px}.brand{font-size:19px}
+}
+@media(max-aspect-ratio:1/1){
+.stage{aspect-ratio:.73;width:min(91vw,57svh);margin:30px auto}
+.plate{inset:0 5% 22% 0;border-radius:8cqw;align-items:start;padding:10% 0 0}
+#home h1{width:88%}.tabs{top:39%;right:0;width:43%;gap:2cqw}
+.tabs a{font-size:5cqw;padding:2cqw 3cqw;gap:3cqw}.tabs svg{width:9cqw;height:9cqw;padding:2cqw}
+.tiles{width:83%;left:2%;gap:6%}.tile{width:47%;font-size:4.5cqw;border-radius:5cqw;padding:3cqw}.tile small,.tile span{font-size:3cqw}
+}
+@media(max-height:600px) and (orientation:landscape){body{--w:88vw}.stage{width:min(88vw,129vh)}header{margin-top:10px}}
+@media(max-aspect-ratio:1/1){.stage{aspect-ratio:.68}.tabs{top:34%}.tiles{width:87%;left:4%}.plate{padding-top:6%}.plate:after{content:'WRITING CREW\A SINCE 2023.07.24';white-space:pre;position:absolute;left:8%;top:59%;text-align:left;font:2.6cqw/2 YeounKR,Arial;letter-spacing:.14em}}

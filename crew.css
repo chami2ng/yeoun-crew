@@ -1,0 +1,140 @@
+[hidden]{display:none!important}
+#info b{text-align:right;line-height:1.8}
+.group{padding:28px 0;border-bottom:1px solid #dedfe3}
+.names{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 12px;margin-top:18px;font:clamp(18px,2vw,26px) YeounKR,book,serif}
+article{margin:25px 0 0;border-radius:22px;background:linear-gradient(90deg,#fffe,#fffd 45%,transparent),url(prose.webp) right center/cover;padding:6%}
+article .copy{max-width:65%;color:#27282f}
+form{padding:26px 0}form label{display:block;font-size:15px}
+form input:not([type=checkbox]){display:block;width:100%;padding:14px;border:1px solid #cdd0d7;border-radius:14px;margin:12px 0 20px;font:inherit}
+form textarea{margin-bottom:4px;min-height:130px}form small,.note,.counter{font:13px/1.65 YeounKR,Arial,k;color:#626672}.counter{text-align:right}.note{margin:10px 0 15px}.check{display:flex;align-items:center;gap:7px}.check input{width:18px;height:18px;accent-color:#383949}
+form .btn,.feedbar .btn,.more{font:14px YeounKR,Arial,k;letter-spacing:0}.feedbar{border-top:1px solid #ced0d4;padding:25px 0;display:flex;align-items:center;justify-content:space-between}.feedbar h3{font:23px YeounKR,book}.feed>div{border-bottom:1px solid #dedfe3;padding:18px 0;overflow-wrap:anywhere;word-break:normal}.feed p{white-space:pre-wrap;line-height:1.85;margin:12px 0}.more{margin-top:20px}
+@media(max-width:640px){.names{grid-template-columns:repeat(2,1fr)}article .copy{max-width:100%}article{background-size:cover;background-image:linear-gradient(#fffa,#fffd),url(prose.webp)}article small{font-size:10px}output{display:block;margin:10px 0}.feedbar .btn{font-size:12px;padding:9px 12px}#info .row{align-items:start}#info b{max-width:68%}#info .lead{font-size:21px}}
+.quick,.actions,.switches{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.account{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;box-shadow:var(--glass);background:#fff6}
+.account:hover,.account[aria-current]{color:white;background:#303239}
+#crew .top{justify-content:space-between}
+#dashboard,.entry{overflow-wrap:anywhere;word-break:normal}
+#dashboard h3,#issues h3{font:24px/1.5 YeounKR,book,serif;margin:22px 0 12px}
+#dashboard p,#issues p{line-height:1.85;margin:9px 0 15px;white-space:pre-wrap}
+#dashboard .btn{font:14px YeounKR,Arial,k;letter-spacing:0;background:#2c3038;color:white;padding:11px 18px;border:0;text-transform:none}
+#dashboard .btn:hover{background:#515867}
+#dashboard form{padding:18px 0}
+#dashboard .actions{margin:18px 0}
+#dashboard .switches{padding:20px 0;border-block:1px solid #dcdfe6;margin:24px 0;gap:8px}
+#dashboard .switches button{padding:10px 14px;color:#383d43;border:1px solid #dadce1;border-radius:22px;background:#fff;font:14px YeounKR,Arial,k}
+#dashboard .switches [aria-pressed=true]{background:#30343b;color:white}
+.entry{padding:20px 0;border-bottom:1px solid #ddd}
+.entry .actions{margin-bottom:0}
+#dashboard .entry h3{font-size:20px;margin:8px 0}
+#dashboard .result{color:#703244}
+#dashboard .muted{padding-top:4px}
+@media(min-width:821px) and (max-width:1150px){nav{gap:1.6vw}nav a{font-size:11px}.quick{gap:6px}header .btn{padding:9px 12px}}
+@media(max-width:480px){.quick{gap:6px}.quick .btn{padding:8px 12px}.brand{font-size:16px;gap:8px}.brand i{width:26px}.account{width:34px;height:34px}#crew .top h2{font-size:34px}#dashboard .switches button{font-size:13px;padding:9px 12px}}
+.authbox{width:min(100%,400px);margin:32px auto 12px}
+.authbox h3{font:26px YeounKR,book,serif;margin:15px 0}
+.authbox .muted{padding:0;line-height:1.75}
+.authbox form{padding:16px 0 0}
+.authbox input,.authbox select{font-size:16px!important}
+.authbox form .btn{background:#22252a;color:#fff;width:100%;justify-content:center;font:15px YeounKR,Arial,k;padding:15px}
+.authbox .actions{justify-content:space-between;margin:12px 0}
+#dashboard .authbox .actions button{background:none;color:#44474e;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:5px;padding:8px 0}
+.authbox .result{font-size:14px;color:#683854}
+#ownerBox{margin:18px auto;max-width:100%}
+#ownerBox p{line-height:1.8;margin-bottom:22px}
+.tile[href="#board"]{font-family:YeounKR,book,serif;font-style:normal}
+.boardhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#dashboard .boardhead .actions{margin:0}
+#dashboard .boardhead .btn{padding:10px 14px;font-size:13px}
+#dashboard .boardhead .actions button:first-child,#dashboard .inside button[type=button]{background:transparent;color:#525963;box-shadow:none;padding:6px;font-size:13px}
+.editor,.conversation{background:#f2f4f7b0;padding:18px;border-radius:18px;margin:18px 0}
+#dashboard .empty{text-align:center;padding:55px 0;color:#676b73}
+.thread{border-bottom:1px solid #d8dce2}
+.thread summary{font:18px/1.5 YeounKR,book,serif;border:none;padding:20px 3px;gap:12px}
+.thread summary div{flex:1;min-width:0}
+.thread summary small{display:block;font:12px/1.6 YeounKR,Arial,k;margin-top:6px}
+.thread summary:after{font-size:20px}
+.count{border-radius:18px;padding:6px 10px;font:12px YeounKR,Arial,k;background:#e9ecf2;white-space:nowrap}
+#dashboard .inside p{white-space:pre-wrap;font:16px/1.85 YeounKR,Arial,k;margin:8px 0 18px}
+#dashboard .inside .content{font:18px/2 YeounKR,book,serif}
+.comment{border-bottom:1px solid #dcdfe6;margin-bottom:14px}
+#dashboard .conversation form{padding:4px 0}
+.conversation textarea{min-height:82px;margin:5px 0 10px;font-size:16px}
+.conversation output{margin:4px 0;display:block}
+@media(max-width:520px){#dashboard .boardhead .actions{gap:4px}.editor,.conversation{padding:12px}.thread summary{font-size:16px;gap:6px}.tile[href="#board"]{font-size:4.1cqw}}
+.tabs{top:18%}
+#archive{justify-content:flex-start}
+.chapter>summary{font:clamp(20px,2.3vw,30px) YeounKR,book,serif;min-height:88px;gap:12px}
+.chapter summary:after{content:'+';font:24px YeounKR,Arial}
+.chapter details[open]>summary:after,.chapter[open]>summary:after{content:'−'}
+.chapter summary:hover{color:#59637b}
+.chapter>summary small{font:italic 17px YeounKR,Georgia;min-width:36px;color:#626977}
+.chapterbody{border-left:1px solid #cbd0d8;margin:0 0 0 15px;padding:0 0 12px 32px}
+.chapter .cover{margin-top:18px;border-radius:16px;padding:28px}
+.teaser{display:inline-block;padding:18px 0 9px;font:14px YeounKR,k,sans-serif}
+.season summary{font:italic 28px YeounKR,Georgia;gap:8px;justify-content:start}
+.season sup{align-self:flex-start;font:12px YeounKR,Arial;color:#626977;margin-top:2px}
+.season ol{margin:0;padding:10px 0 12px 16px;list-style:none;counter-reset:entry}
+.season li{display:flex;align-items:baseline;padding:14px 0;gap:20px;border-bottom:1px solid #e5e6ea;font:17px/1.5 YeounKR,book,serif}
+.season li:before{counter-increment:entry;content:counter(entry,decimal-leading-zero);font:11px YeounKR,Arial;color:#676b77;letter-spacing:.08em}
+.season li:last-child{border:0}
+@media(max-aspect-ratio:1/1){.tabs{top:39%}}
+@media(max-width:600px){.chapterbody{margin-left:6px;padding-left:16px}.chapter>summary{min-height:72px;font-size:19px;gap:6px}.chapter>summary small{min-width:25px;font-size:14px}.season summary{font-size:24px}.season ol{padding-left:4px}.season li{font-size:16px;gap:12px}.chapter .cover{padding:22px 14px}.chapter .cover h3{font-size:21px}.teaser{font-size:13px}}
+
+/* Detail pages only. Leave the home composition and shared navigation intact. */
+section:not(#home){
+ font-size:14px;line-height:1.7;
+ padding:clamp(36px,4.4vw,62px) clamp(42px,6vw,86px);
+ --action-size:12.5px
+}
+.top{align-items:baseline;flex-wrap:wrap;gap:10px 20px;padding-bottom:26px}
+.top h2,#crew .top h2{font-size:clamp(36px,4.6vw,62px);letter-spacing:-.06em}
+.top span,.group small,.muted,form small,.note,.counter,.feed small,.entry small{font-size:12px}
+.lead,#info .lead{font-size:clamp(21px,2.35vw,32px);line-height:1.65;margin:34px 0 22px}
+.copy{font-size:14px;line-height:2;max-width:55ch}
+.row{min-height:62px;padding-block:15px}
+.names{font-size:clamp(16px,1.5vw,20px);gap:20px 14px;margin-top:18px}
+.chapter>summary{font-size:clamp(17px,1.7vw,22px);min-height:75px}
+.chapter>summary small{font-size:14px}
+.chapter summary:after,.season summary{font-size:21px}
+.season summary{min-height:60px}
+.season li{font-size:15px;padding-block:13px}
+.chapter .cover h3{font-size:clamp(19px,2vw,28px)}
+.teaser,.textlink{font-size:13px}
+section:not(#home) :is(.btn,.switches button),#dashboard .boardhead .btn,#dashboard .inside button[type=button]{
+ font-size:var(--action-size);line-height:1.45;padding:8px 15px;min-height:35px;gap:10px
+}
+#dashboard .switches button{padding:7px 13px}
+#dashboard .actions{gap:12px}
+form label,.check,.authbox .result,#dashboard .result,.feed p{font-size:14px}
+form :is(textarea,select),form input:not([type=checkbox]){padding:11px 14px;border-radius:12px;line-height:1.5}
+form textarea{min-height:112px}
+.authbox{width:min(100%,350px)}
+#dashboard h3,#issues h3,.feedbar h3,.authbox h3{font-size:19px}
+#dashboard .entry h3,.thread summary{font-size:16px}
+#dashboard .inside .content{font-size:16px;line-height:1.95}
+#dashboard .inside p{font-size:14px}
+@media(max-width:820px){
+ section:not(#home){padding:32px 7vw;font-size:13px;--action-size:12px}
+ .top{gap:8px 14px;padding-bottom:22px}
+ .top h2,#crew .top h2{font-size:clamp(28px,7.7vw,36px)}
+ .top span{font-size:11px}
+ .lead,#info .lead{font-size:clamp(17px,4.6vw,21px);margin:28px 0 18px}
+ .copy,.row,.feed p,form label,.check,.links,.teaser{font-size:13px}
+ .row{gap:12px;min-height:58px}
+ .names{font-size:15px;gap:17px 12px}
+ .chapter>summary{font-size:16px;min-height:66px}
+ .season summary{font-size:19px}
+ .season li{font-size:14px}
+ .chapter .cover h3,#dashboard h3,.authbox h3,#issues h3,.feedbar h3{font-size:17px}
+ .thread summary,#dashboard .entry h3,#dashboard .inside .content{font-size:15px}
+ section:not(#home) :is(.btn,.switches button),#dashboard .boardhead .btn{padding:8px 12px;min-height:36px}
+ #dashboard .actions{gap:8px}
+ .authbox{margin:26px auto 0}
+ .authbox .actions{gap:4px}
+ form :is(input,textarea,select)::placeholder{font-size:13px}
+ form :is(textarea,select),form input:not([type=checkbox]){font-size:16px;padding:9px 12px}
+}
+@media(pointer:coarse){
+ section:not(#home) :is(.btn,.switches button){position:relative}
+ section:not(#home) :is(.btn,.switches button)::before{content:'';position:absolute;inset:-4px 0}
+}

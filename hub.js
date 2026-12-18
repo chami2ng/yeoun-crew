@@ -1,0 +1,343 @@
+(()=>{
+const $=s=>document.querySelector(s), titles={magazine:'Magazine',notice:'Notice',archive:'Archive',feedback:'Feedback',dear:'Dear Yeoun',calendar:'Calendar',mine:'My Feedback',inbox:'Notifications'}
+const route=()=>location.hash.slice(1).split('/'), num=v=>String(v).padStart(2,'0')
+const day=t=>new Date(t+32400000).toISOString().slice(0,10), stamp=t=>day(t).replaceAll('-','.'), now=()=>day(Date.now())
+function el(p,tag,t,cls){const x=document.createElement(tag);if(t!=null)x.textContent=t;if(cls)x.className=cls;p.append(x);return x}
+const bar=p=>el(p,'div',null,'strip')
+function a(p,t,url='',cls=''){const x=el(p,'a',t,cls);if(url.startsWith('#'))x.href=url;else if(/^https?:\/\//i.test(url)){x.href=url;x.target='_blank';x.rel='noopener noreferrer'}return x}
+function btn(p,t,fn,cls='btn'){
+ const x=el(p,'button',t,cls);x.type='button'
+ x.onclick=async e=>{e.preventDefault();if(x.disabled)return;x.disabled=true;try{await fn(x)}catch(e){alert(e.message)}finally{x.disabled=false}}
+ return x
+}
+function top(){document.querySelector('main').scrollTop=0}
+function go(path){if(location.hash===path)routeShow();else location.hash=path}
+function routeShow(){window.dispatchEvent(new Event('hashchange'))}
+async function api(k,id='',data){
+ let res
+ try{res=await yeounFetch('/api/hub?'+new URLSearchParams({k,id}),data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,id,k})}:{cache:'no-store'})}catch{throw Error('연결을 확인한 뒤 다시 시도해 주세요.')}
+ const v=await res.json().catch(()=>null)
+ if(!res.ok||!v)throw Error(v?.error||'처리하지 못했어요. 잠시 후 다시 시도해 주세요.')
+ return v
+}
+function field(p,label,obj,key,type='text',options=[]){
+ const l=el(p,'label',label),i=el(l,type==='area'?'textarea':type==='select'?'select':'input')
+ if(type==='select'){for(const [v,t] of options)el(i,'option',t).value=v}
+ else if(type!=='area')i.type=type
+ if(type==='checkbox')i.checked=!!obj[key]
+ else i.value=obj[key]??''
+ i.oninput=()=>{obj[key]=type==='checkbox'?i.checked:i.value}
+ return i
+}
+function img(p,id){
+ const x=el(p,'img',null,'photo')
+ x.alt='첨부 이미지';x.loading='lazy';x.decoding='async';loadPhoto(x,id)
+ x.tabIndex=0;x.onclick=()=>{const d=el(document.body,'dialog',null,'zoom');el(d,'img').src=x.src;d.onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()}
+ x.onkeydown=e=>{if(e.key==='Enter')x.click()}
+}
+async function resize(file){
+ const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas')
+ let scale=Math.min(1,1920/Math.max(bitmap.width,bitmap.height))
+ for(let i=0;i<8;i++){
+ canvas.width=Math.max(1,bitmap.width*scale);canvas.height=Math.max(1,bitmap.height*scale)
+ canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
+ const data=canvas.toDataURL('image/webp',.86)
+ if(data.length<1430000){bitmap.close();return data}
+ scale*=.78
+ }
+ bitmap.close();throw Error('이미지를 줄여서 다시 올려 주세요.')
+}
+const drafts=new Map()
+function draft(key,obj){
+ const name='yeoun:'+key
+ if(!drafts.has(name)){try{const raw=sessionStorage.getItem(name);if(raw)drafts.set(name,JSON.parse(raw))}catch{}}
+ const v=drafts.get(name)||structuredClone(obj)
+ const save=()=>{drafts.set(name,v);try{sessionStorage.setItem(name,JSON.stringify(v))}catch{sessionStorage.removeItem(name);if(!v.warn){v.warn=true;alert('브라우저 저장 공간이 부족해요. 새로고침 전에 임시저장해 주세요.')}}}
+ return [v,save,()=>{drafts.delete(name);sessionStorage.removeItem(name)}]
+}
+const states={draft:'임시저장',private:'비공개',public:'공개'}
+function display(p,k,v,cats=[]){
+ const art=el(p,'article',null,'reading')
+ const meta=[cats.find(x=>x.id===v.parent)?.title,v.topic,k==='notice'&&stamp(v.published||Date.now()),k==='archive'&&v.date].filter(Boolean)
+ el(art,'small',meta.join('　·　'))
+ el(art,'h3',v.title)
+ for(const item of v.images||[])img(art,item)
+ if(v.body)el(art,'p',v.body)
+ if(v.result)el(art,'p',v.result)
+ if(v.url)a(art,v.id==='nine'?'아홉 번째 항해 · 티저 감상하기 ↗':'관련 링크 ↗',v.url,'textlink')
+ for(const w of v.works||[]){if(!w.title&&!w.author&&!w.url)continue;const row=el(art,'div',null,'row');a(row,w.title,w.url);el(row,'small',w.author);if(w.url)a(row,'채티 ↗',w.url)}
+}
+const back={history:'info',amount:'info',category:'magazine',group:'archive'}
+const labels={amount:'누적 크루 운영 금액',history:'연혁',category:'카테고리',group:'목차',archive:'활동 기록',magazine:'매거진',notice:'공지',calendar:'일정'}
+function admin(ctx,p,k,v={},opts=[]){
+ if(!ctx.staff)return
+ btn(p,v.id?'수정':labels[k]+' 추가',()=>editor(ctx,k,v,opts),'quiet')
+ if(v.id&&k!=='amount')btn(p,'삭제',async()=>{if(confirm('이 기록을 삭제할까요?')){await api(k,v.id,{action:'delete',updated:v.updated});go('#'+(back[k]||k))}},'quiet')
+}
+function editor(ctx,k,orig,opts){
+ const [v,save,clear]=draft(ctx.key+k+(orig.id||orig.parent||'new')+(orig.updated||''),{images:[],works:[],...orig})
+ const p=ctx.p;p.replaceChildren();top();if(orig.scope===undefined&&k==='notice'&&!v.scope)v.scope='all'
+ const issue=['magazine','notice'].includes(k)
+ const f=el(p,'form',null,'compose');f.onsubmit=e=>e.preventDefault();f.oninput=save
+ el(f,'h3',labels[k]+(v.id?' 수정':' 추가'))
+ const input=(...args)=>field(f,args[0],args[1]||v,...args.slice(2))
+ const pick=(label,key,items,empty)=>input(label,v,key,'select',[['',empty],...items.map(x=>[x.id,x.title])])
+ if(k==='history'){input('날짜',v,'date','date');pick('아카이브 연결','ref',opts,'없음')}
+ if(k==='group')pick('상위 목차','parent',opts.filter(g=>!g.parent&&g.id!==v.id),'대목차')
+ if(['archive','magazine'].includes(k))pick(k==='archive'?'목차':'카테고리','parent',opts,'선택')
+ input(k==='amount'?'금액 (원)':k==='history'?'활동 내용':'제목',v,'title',k==='amount'?'number':'text')
+ if(k==='notice'){
+ input('공지 유형',v,'topic');input('공개 범위',v,'scope','select',[['all','전체 공개'],['members','크루원 전용']]);input('상단 고정 ',v,'pin','checkbox')
+ }
+ if(k==='archive')input('활동 기간 또는 관련 날짜',v,'date')
+ if(k==='calendar'){input('시작일',v,'date','date');input('종료일',v,'end','date');input('진행 시간',v,'time')}
+ if(issue||k==='archive'||k==='calendar'){
+ input(k==='notice'?'본문':k==='calendar'?'상세 안내':'소개',v,'body','area')
+ if(k==='archive')input('활동 내용 및 결과',v,'result','area')
+ if(k!=='magazine')input('관련 링크',v,'url','url')
+ }
+ let loading=false
+ if(issue||k==='archive'){
+ const file=el(el(f,'label',k==='magazine'?'대표 이미지 1장':'관련 이미지'),'input');file.type='file';file.accept='image/*';file.multiple=k!=='magazine'
+ const list=bar(f)
+ function photos(){list.replaceChildren();v.images.forEach((src,i)=>{const b=el(list,'div');img(b,src);btn(b,'제거',()=>{if(confirm('이미지를 뺄까요?')){v.images.splice(i,1);save();photos()}},'quiet')})}
+ photos()
+ file.onchange=async()=>{loading=true;file.disabled=true;try{for(const fileItem of file.files){const src=await resize(fileItem);if(k==='magazine')v.images=[];v.images.push(src);save();photos()}}catch{alert('이미지를 불러오지 못했어요. 다른 파일을 선택해 주세요.')}finally{file.value='';file.disabled=false;loading=false}}
+ }
+ if(k==='magazine'){
+ el(f,'h4','작품 목록')
+ const list=el(f,'div')
+ function works(){list.replaceChildren();v.works.forEach((w,i)=>{const r=el(list,'div',null,'works');field(r,'작품 제목',w,'title');field(r,'작가명',w,'author');field(r,'채티 작품 링크',w,'url','url');btn(r,'제거',()=>{if(confirm('이 작품을 목록에서 뺄까요?')){v.works.splice(i,1);save();works()}},'quiet')})}
+ works();btn(f,'＋ 작품 추가',()=>{v.works.push({});works();save()},'quiet')
+ }
+ const line=bar(f),preview=el(p,'div')
+ let busy=false
+ async function commit(state){
+ if(loading)throw Error('이미지 처리 중이에요.')
+ if(busy)return
+ busy=true
+ try{const r=await api(k,v.id,{...v,state,action:'save'});clear();go('#'+(back[k]||k)+(['magazine','notice','archive','calendar'].includes(k)?'/'+r.id:''))}finally{busy=false}
+ }
+ if(issue){
+ btn(line,'미리보기',()=>{if(loading)throw Error('이미지 처리 중이에요.');f.hidden=true;preview.replaceChildren();btn(preview,'편집으로 돌아가기',()=>{preview.replaceChildren();f.hidden=false;top()});display(preview,k,v,opts);top()})
+ for(const state of ['draft','private','public'])btn(line,states[state],()=>commit(state))
+ }else btn(line,'저장',()=>commit('public'))
+ btn(line,'닫기',routeShow,'quiet')
+ btn(line,'작성 취소',()=>{if(confirm('작성 중인 내용을 지울까요?')){clear();routeShow()}},'quiet')
+}
+function copy(p){btn(p,'링크 복사',async x=>{try{await navigator.clipboard.writeText(location.href);x.textContent='복사 완료'}catch{prompt('링크 복사',location.href)}},'quiet')}
+function noticeLine(p,x,staff){
+ const link=a(p,x.title||'제목 없음','#notice/'+x.id,'entryLink')
+ const info=[x.pin?'고정':'',x.topic||'공지',stamp(x.published||x.created),x.scope==='members'?'크루원':'',staff?states[x.state]:''].filter(Boolean)
+ el(link,'small',info.join(' · '))
+ if(x.published&&Date.now()-x.published<259200000)el(link,'small','NEW','fresh')
+}
+async function issues(ctx,k,id){
+ const {p,staff}=ctx,cats=k==='magazine'?await api('category'):[]
+ const list=await api(k,id)
+ if(id){
+ const x=list[0],tools=bar(p);a(tools,'← 목록','#'+k);copy(tools);admin(ctx,tools,k,x,cats)
+ display(p,k,x,cats);return
+ }
+ if(staff){
+ admin(ctx,bar(p),k,{},cats)
+ if(k==='magazine'){
+ const d=el(p,'details');el(d,'summary','카테고리 관리');admin(ctx,bar(d),'category')
+ for(const c of cats){const row=bar(d);el(row,'span',c.title);admin(ctx,row,'category',c)}
+ }}
+ if(!list.length)el(p,'p',k==='magazine'?'아직 발행된 매거진이 없어요.':'등록된 공지가 없어요.','muted')
+ if(k==='notice'){list.sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)).forEach(x=>noticeLine(p,x,staff));return}
+ for(const x of list){
+ const row=a(p,'','#magazine/'+x.id,'entryLink')
+ if(x.images?.length){const pic=el(row,'img');pic.alt='';pic.loading='lazy';loadPhoto(pic,x.images[0])}
+ const title=el(row,'span',x.title||'제목 없음');el(title,'small',[cats.find(c=>c.id===x.parent)?.title,staff?states[x.state]:''].filter(Boolean).join(' · '))
+ }
+}
+async function info(ctx){
+ const {p}=ctx
+ const [[total],events,records]=await Promise.all([api('amount'),api('history'),api('archive')])
+ $('#total').textContent=Number(total.title).toLocaleString('ko-KR')+'원';admin(ctx,$('#total'),'amount',total)
+ const line=bar(p);el(line,'h3','여운 연혁');admin(ctx,line,'history',{},records)
+ const years={}
+ for(const x of events.sort((a,b)=>b.date.localeCompare(a.date))){
+ const y=x.date.slice(0,4)
+ if(!years[y]){const d=years[y]=el(p,'details');el(d,'summary',y+'년')}
+ const r=bar(years[y]);el(r,'small',x.date.slice(5).replace('-','.'))
+ if(records.some(t=>t.id===x.ref))a(r,x.title+' ↗','#archive/'+x.ref)
+ else el(r,'span',x.title)
+ admin(ctx,r,'history',x,records)
+ }
+}
+const expanded=new Set(JSON.parse(sessionStorage.getItem('yeounOpen')||'[]'))
+async function archive(ctx,id){
+ const {p}=ctx
+ const [groups,list]=await Promise.all([api('group'),api('archive',id)])
+ groups.reverse();list.reverse()
+ if(id){
+ const x=list[0],line=bar(p);a(line,'← 목차','#archive');copy(line);admin(ctx,line,'archive',x,groups)
+ if(id==='nine'){const cover=a(p,'','#join','cover');el(cover,'small','MISSION 09');el(cover,'h3','여운크루 '+x.title);el(cover,'span','모집 안내 보기 →','textlink')}
+ display(p,'archive',x);return
+ }
+ if(ctx.staff){const line=bar(p);admin(ctx,line,'group',{},groups);admin(ctx,line,'archive',{},groups)}
+ function draw(root,g,i){
+ const d=el(root,'details',null,g.parent?'season':'chapter'),s=el(d,'summary')
+ if(!g.parent)el(s,'small',num(i+1))
+ el(s,'span',g.title)
+ const records=list.filter(x=>x.parent===g.id)
+ if(g.parent)el(s,'sup',num(records.length))
+ d.open=expanded.has(g.id)
+ d.ontoggle=()=>{if(!d.isConnected)return;if(d.open)expanded.add(g.id);else expanded.delete(g.id);sessionStorage.setItem('yeounOpen',JSON.stringify([...expanded]))}
+ const inner=el(d,'div',null,'chapterbody')
+ if(ctx.staff){const tools=bar(inner);admin(ctx,tools,'group',g,groups);admin(ctx,tools,'archive',{parent:g.id},groups)}
+ groups.filter(x=>x.parent===g.id).forEach((x,j)=>draw(inner,x,j))
+ for(const x of records)a(inner,x.title+' ↗','#archive/'+x.id,'entryLink')
+ }
+ groups.filter(g=>!g.parent).forEach((x,i)=>draw(p,x,i))
+}
+let selected=now()
+async function calendar(ctx,id){
+ const {p,staff}=ctx,events=await api('calendar')
+ const focus=events.find(x=>x.id===id)
+ if(id&&!focus)el(p,'p','삭제된 일정이에요.')
+ if(focus)selected=focus.date
+ const host=el(p,'div')
+ function draw(){
+ host.replaceChildren()
+ const [y,m]=selected.split('-').map(Number)
+ const move=n=>{selected=day(Date.UTC(y,m-1+n,1));draw()}
+ const line=bar(host);btn(line,'‹ 이전 달',()=>move(-1),'quiet');el(line,'strong',y+'. '+num(m));btn(line,'다음 달 ›',()=>move(1),'quiet')
+ if(staff)admin(ctx,line,'calendar',{date:selected,end:selected})
+ const grid=el(host,'div',null,'month')
+ for(const t of '일월화수목금토')el(grid,'small',t)
+ for(let i=0;i<new Date(y,m-1,1).getDay();i++)el(grid,'span')
+ const on=d=>events.filter(x=>x.date<=d&&x.end>=d)
+ for(let i=1;i<=new Date(y,m,0).getDate();i++){
+ const d=selected.slice(0,8)+num(i),count=on(d).length
+ const b=btn(grid,i,()=>{selected=d;draw()},count?'marked':'day')
+ b.setAttribute('aria-pressed',String(d===selected));b.setAttribute('aria-label',d+' 일정 '+count+'개')
+ }
+ el(host,'h4',selected.replaceAll('-','.'))
+ if(!on(selected).length)el(host,'small','등록된 일정이 없어요.')
+ for(const x of on(selected).sort((a,b)=>Number(b.id===id)-Number(a.id===id))){
+ const d=el(host,'details');d.open=x.id===id||on(selected).length===1
+ el(d,'summary',x.title);el(d,'small',x.date+' ~ '+x.end+'　'+x.time);el(d,'p',x.body)
+ if(x.url)a(d,'관련 링크 ↗',x.url,'textlink')
+ if(staff)admin(ctx,bar(d),'calendar',x)
+ }
+ }
+ draw()
+}
+function messageForm(ctx,root,k,post,reply,parent='',editing=false){
+ const dear=k==='dear',id=post?.id||'',rid=reply?.id,full=!post||editing&&!reply
+ const [v,save,clear]=draft(ctx.key+k+id+(rid||parent)+(editing?'edit':'new'),editing?{title:post.title,body:(reply||post).body,url:post.url}:{})
+ const f=el(root,'form',null,'compose');f.oninput=save;f.onsubmit=e=>e.preventDefault()
+ if(full&&dear){
+ const types=['소재·아이디어','캐릭터','세계관·설정','스토리·전개','문체·표현','기타 창작 고민']
+ field(f,'고민 유형',v,'topic','select',[['','선택'],...types.map(t=>[t,t])])
+ }
+ if(full)field(f,'제목',v,'title')
+ const input=field(f,full?(dear?'창작 고민':'작품에 대한 고민'):dear?'여운의 답장':parent?'대댓글':'익명 합평',v,'body','area')
+ if(full)field(f,dear?'작품 링크 (선택)':'본인의 작품 링크',v,'url','url')
+ if(full&&dear)el(f,'p','모든 고민은 익명으로 접수되며, 등록 즉시 공개됩니다. 여운 크루원들이 자율적으로 답변하는 공간으로, 모든 고민에 대한 답변을 보장하지는 않습니다.\n미공개 작품의 핵심 설정이나 개인정보 등 공개를 원하지 않는 내용은 적지 말아 주세요.','note')
+ const row=bar(f)
+ btn(row,editing?'수정 저장':full?(dear?'여운에게 편지 보내기':'합평 요청하기'):dear?'답장 등록':parent?'답글 등록':'합평 등록',async()=>{
+ const out=await api(k,id,{title:v.title,topic:v.topic,body:v.body,url:v.url,parent,rid,action:editing?'edit':full?'create':'reply'})
+ clear();go('#'+k+'/'+out.id)
+ })
+ if(editing||parent||full)btn(row,'닫기',()=>f.remove(),'quiet')
+ if(parent||editing)input.focus()
+}
+async function discussions(ctx,k,id,target){
+ const {p,member,staff}=ctx,dear=k==='dear'
+ if(!dear&&!member){
+ p.replaceChildren();el(p,'small','MEMBERS ONLY');el(p,'h2','익명 합평실');el(p,'p','여운 크루원만 확인할 수 있는 페이지입니다.');el(p,'p','서로의 이야기가 조금 더 좋은 이야기가 될 수 있도록.','note')
+ if(!ctx.logged)a(bar(p),'로그인','#crew','btn');return
+ }
+ if(!id){
+ if(dear){el(p,'p','쓰다가 막힌 당신에게.','lead');el(p,'p','혼자서는 풀리지 않는 이야기가 있다면 여운에게 들려주세요.')}
+ else el(p,'p','합평받고 싶은 자신의 글 링크와 작품에 대한 고민을 함께 남겨 주세요. 모든 합평은 익명으로 진행됩니다.\n작품 링크를 열면 외부 플랫폼의 작가명이 보일 수 있어요.','note')
+ const controls=bar(p),area=el(p,'div')
+ btn(controls,dear?'고민 남기기':'합평 요청',()=>{if(area.firstChild)area.replaceChildren();else messageForm(ctx,area,k)})
+ for(const t of await api(k)){
+ const line=a(p,(t.hidden?'[숨김] ':'')+t.title,'#'+k+'/'+t.id,'entryLink')
+ el(line,'small',(t.topic||'익명 01')+' · '+stamp(t.created)+' · '+(dear?'답장 ':'합평 ')+t.n)
+ }
+ return
+ }
+ const t=await api(k,id),path='#'+k+'/'+id
+ a(bar(p),'← 목록','#'+k)
+ const root=el(p,'div',null,'reading')
+ function actions(root,r){
+ const obj=r||t,buttons=bar(root),area=el(root,'div')
+ const open=(editing,parent)=>{area.replaceChildren();messageForm(ctx,area,k,t,editing?r:null,parent,editing)}
+ if(!dear&&r&&!r.parent)btn(buttons,'답글',()=>open(false,r.id),'quiet')
+ if(obj.mine)btn(buttons,'수정',()=>open(true,''),'quiet')
+ if(staff&&dear)btn(buttons,obj.hidden?'다시 공개':'숨김',async()=>{await api(k,id,{action:'hide',rid:r?.id});routeShow()},'quiet')
+ if(staff||obj.mine)btn(buttons,'삭제',async()=>{if(confirm('삭제할까요?')){await api(k,id,{action:'delete',rid:r?.id});go(r?path:'#'+k)}},'quiet')
+ }
+ el(root,'small',(t.hidden?'숨김 · ':'')+(dear?t.topic+' · 익명':'익명 01')+' · '+stamp(t.created))
+ el(root,'h3',t.title);el(root,'p',t.body);if(t.url)a(root,'작품 보기 ↗',t.url,'textlink')
+ actions(root)
+ let anchor
+ function draw(r){
+ const item=el(p,'div',null,'answer'+(r.parent?' nested':''))
+ if(!r.body){el(item,'small','삭제된 합평입니다.');return}
+ if(r.id===target)anchor=item
+ el(item,'small',(r.hidden?'숨김 · ':'')+(dear?'여운의 답장 ':'익명 ')+num(r.num)+' · '+stamp(r.created))
+ el(item,'p',r.body);actions(item,r)
+ }
+ for(const r of t.replies.filter(x=>!x.parent)){draw(r);t.replies.filter(x=>x.parent===r.id).forEach(draw)}
+ if(member&&!t.hidden)messageForm(ctx,p,k,t)
+ if(target){if(anchor)anchor.scrollIntoView({block:'center'});else el(p,'p','삭제된 댓글이에요.')}
+}
+async function personal(ctx,k){
+ const {p}=ctx
+ a(bar(p),'← 마이페이지','#crew')
+ const list=await api(k)
+ if(k==='mine'){
+ el(p,'h3','요청한 합평');for(const x of list.posts)a(p,x.title,'#feedback/'+x.id,'entryLink')
+ el(p,'h3','작성한 합평');for(const x of list.replies)a(p,x.title+' · '+x.body,'#feedback/'+x.id+'/'+x.response,'entryLink')
+ return
+ }
+ if(!list.length)el(p,'p','받은 알림이 없어요.')
+ if(list.some(x=>!x.seen))btn(bar(p),'전체 읽음',async()=>{await api(k,'',{action:'read'});routeShow()},'quiet')
+ for(const x of list){
+ const row=el(p,'div',null,'entryLink'+(x.seen?' seen':''))
+ const read=()=>api(k,String(x.id),{action:'read'})
+ btn(row,x.label,async()=>{await read();go(x.path)},'quiet')
+ el(row,'small',new Date(x.created).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}))
+ if(!x.seen)btn(row,'읽음',async()=>{await read();routeShow()},'quiet')
+ }
+}
+async function updateBell(){
+ const meta=await api('meta'),bell=$('#bell')
+ bell.hidden=!meta.member;bell.querySelector('small').textContent=meta.unread||''
+ return meta
+}
+window.updateBell=()=>updateBell().catch(()=>{})
+setInterval(()=>{if(!document.hidden)window.updateBell()},60000)
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+let generation=0
+for(const page of document.querySelectorAll('section')){
+ page.addEventListener('show',async()=>{
+ const token=++generation,k=page.id,[,id,target]=route()
+ if(k==='crew'||k==='owner')return
+ if(!titles[k]&&k!=='info'&&k!=='home'){window.updateBell();return}
+ const host=k==='info'?$('#history'):k==='home'?$('#latest'):page
+ host.replaceChildren()
+ const p=el(host,'div',null,'hubBody')
+ if(titles[k]){el(el(p,'div',null,'top'),'h2',titles[k]);document.title='YEOUN — '+titles[k]}
+ try{
+ const ctx={...await updateBell(),p}
+ if(token!==generation)return
+ if(k==='home'){const [x]=await api('latest');if(x)noticeLine(p,x,false)}
+ if(k==='info')await info(ctx)
+ if(k==='archive')await archive(ctx,id)
+ if(['notice','magazine'].includes(k))await issues(ctx,k,id)
+ if(['feedback','dear'].includes(k))await discussions(ctx,k,id,target)
+ if(['mine','inbox'].includes(k))await personal(ctx,k)
+ if(k==='calendar'){a(bar(p),'← 마이페이지','#crew');await calendar(ctx,id)}
+ }catch(e){if(k!=='home'){el(p,'p',e.message);if(id)a(p,'← 목록','#'+k)}}
+ })
+}
+})()
