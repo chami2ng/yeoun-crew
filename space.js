@@ -331,6 +331,21 @@ function settings(root,a){
  row(pw,'현재 비밀번호','current','password');row(pw,'새 비밀번호 · 10자 이상','password','password');row(pw,'새 비밀번호 확인','confirm','password')
  const prefs=edit(group('로그인 설정'),'저장',async()=>{await auth({action:'preferences',keep:opts.keep.checked});a.keep=opts.keep.checked;remember(opts.id.checked?a.login:'')})
  const opts=checks(prefs,a.keep);prefs.prepend(opts.id.closest('.loginChoices'))
+ const topics={blog:'블로그 새 글',board:'자유게시판 새 글',feedback:'익명 합평 요청',dear:'DEAR YEOUN 새 고민',magazine:'매거진 발행',calendar:'새 일정'}
+ const alerts=group('알림 설정')
+ const news=edit(alerts,'알림 설정 저장',async values=>{
+ const muted=Object.keys(topics).filter(k=>!values[k])
+ await requestInfo({action:'news',muted});data.muted=muted
+ })
+ const choices=el(news,'div',null,'loginChoices')
+ news.prepend(choices)
+ Object.assign(choices.style,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(155px,1fr))',gap:'16px'})
+ for(const [key,title] of Object.entries(topics)){
+ const label=el(choices,'label'),check=el(label,'input');check.type='checkbox';check.name=key;check.checked=!data.muted?.includes(key)
+ label.append(title)
+ }
+ const required=el(news,'small','공식 공지는 항상 받아요.')
+ news.insertBefore(required,news.querySelector('output'))
  button(root,'로그아웃',logout).className='signOut'
 }
 async function requestInfo(payload){
@@ -433,4 +448,5 @@ function article(root,p){
 if(portal)refresh()
 else document.querySelector('#crew').addEventListener('show',()=>{refresh()})
 })()
+
 
