@@ -149,3 +149,15 @@ footer,body:has(#home:not([hidden])) footer{flex-direction:column;font-size:9px;
 #dashboard .avatarEdit{display:flex;gap:14px;margin:14px 0;flex-wrap:wrap}
 #dashboard .avatarEdit button.btn{font-size:13px;padding:6px 0;border-radius:0;background:none;color:#333c4b;box-shadow:none;text-decoration:underline;text-underline-offset:4px}
 #dashboard .byline span{font:13px YeounKR,Arial}
+#join{overflow-wrap:anywhere}
+#join .lead,#join .copy{white-space:pre-line}
+#join .copy span{display:block}
+#join .joinBody,#join .joinLink,#join .joinBack{margin-top:20px}
+#join .joinLink,#join .joinBack{align-self:flex-start;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#join .photo{max-width:680px}
+#dashboard .joinEdit{border:0;min-width:0;padding:0}
+#dashboard .joinEdit textarea{min-height:74px}
+#dashboard .joinEdit output{font-size:13px}
+.moodPicker{position:fixed;z-index:10000;display:flex;padding:5px;border-radius:30px;background:#fafbfef7;border:1px solid #e0e3eb;box-shadow:0 6px 24px #23344c26;backdrop-filter:blur(12px)}
+.moodPicker button.btn{display:grid;place-items:center;flex:1;min-width:0;width:43px;height:43px;padding:0;border:none;background:none;box-shadow:none;font-size:21px;touch-action:manipulation}
+.moodPicker button.btn:is(:hover,:focus-visible,[aria-pressed=true]){background:#e1e7f1}

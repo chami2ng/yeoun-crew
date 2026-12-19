@@ -35,14 +35,14 @@ function img(p,id){
  x.tabIndex=0;x.onclick=()=>{const d=el(document.body,'dialog',null,'zoom');el(d,'img').src=x.src;d.onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()}
  x.onkeydown=e=>{if(e.key==='Enter')x.click()}
 }
-async function resize(file){
+async function resize(file,maxBytes=1430000){
  const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas')
  let scale=Math.min(1,1920/Math.max(bitmap.width,bitmap.height))
  for(let i=0;i<8;i++){
  canvas.width=Math.max(1,bitmap.width*scale);canvas.height=Math.max(1,bitmap.height*scale)
  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
  const data=canvas.toDataURL('image/webp',.86)
- if(data.length<1430000){bitmap.close();return data}
+ if(data.length<maxBytes){bitmap.close();return data}
  scale*=.78
  }
  bitmap.close();throw Error('이미지를 줄여서 다시 올려 주세요.')
@@ -319,7 +319,86 @@ async function calendarAdmin(ctx){
  const row=bar(root);dot(row,t);el(row,'span',t.title);admin(ctx,row,'caltype',t)
  }
 }
-window.yeounMember={api,calendar,calendarAdmin,upcoming,dot}
+function showJoin(page,v){
+ page.replaceChildren()
+ const head=el(page,'div',null,'top')
+ el(head,'h2','Join');el(head,'span',v.label)
+ el(page,'p',v.title,'lead')
+ if(v.image)img(page,v.image)
+ const text=el(page,'p',null,'copy')
+ el(text,'span',{'모집 중':'현재 모집 중입니다.','모집 예정':'모집 예정입니다.','모집 종료':'모집이 종료되었습니다.'}[v.status])
+ if(v.start||v.end)el(text,'span',[v.start||'시작일 미정',v.end||'종료일 미정'].join(' ~ '))
+ if(v.guide)el(text,'span',v.guide)
+ if(v.body)el(page,'p',v.body,'copy joinBody')
+ if(v.url)a(page,v.button?v.caption||'모집 안내':v.url,v.url,v.button?'btn joinLink':'textlink joinLink')
+}
+async function joinAdmin(host){
+ const area=el(host,'div',null,'hub')
+ const state=await api('join','edit')
+ const v=state.draft||state.live
+ const f=el(area,'fieldset',null,'compose joinEdit')
+ el(f,'h3','JOIN 관리')
+ if(state.draft)el(f,'small','임시저장한 내용을 불러왔어요.')
+ field(f,'모집 상태',v,'status','select',['모집 중','모집 예정','모집 종료'].map(x=>[x,x]))
+ field(f,'모집명',v,'label')
+ field(f,'제목',v,'title','area')
+ field(f,'모집 안내 문구',v,'guide','area')
+ field(f,'본문',v,'body','area')
+ field(f,'모집 시작일',v,'start','date')
+ field(f,'모집 종료일',v,'end','date')
+ const holder=el(f,'div')
+ function thumbnail(){
+  holder.replaceChildren()
+  if(v.image){
+   img(holder,v.image)
+   btn(holder,'이미지 삭제',()=>{if(confirm('이미지를 삭제할까요?')){v.image='';thumbnail()}},'quiet')
+  }
+  const pick=el(el(holder,'label',v.image?'이미지 교체':'이미지 등록'),'input')
+  pick.type='file';pick.accept='image/jpeg,image/png,image/webp'
+  pick.onchange=async()=>{
+   const file=pick.files[0];if(!file)return
+   f.disabled=true
+   try{
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error()
+    const image=await resize(file,800000)
+    if(!image.startsWith('data:image/webp;'))throw Error()
+    v.image=image;thumbnail()
+   }catch{alert('이미지를 불러오지 못했어요. JPG, PNG, WebP 사진을 다시 선택해 주세요.')}
+   finally{pick.value='';f.disabled=false}
+  }
+ }
+ thumbnail()
+ const url=field(f,'외부 링크',v,'url','url')
+ const check=field(f,'버튼 표시',v,'button','checkbox')
+ const caption=field(f,'버튼 문구',v,'caption')
+ check.onchange=()=>caption.parentElement.hidden=!check.checked
+ check.onchange()
+ const actions=bar(f),out=el(f,'output')
+ async function save(action){
+  if(f.disabled)return
+  f.disabled=true;out.textContent='저장 중…'
+  try{
+   const result=await api('join','',{action,rev:state.rev,value:v})
+   state.rev=result.rev
+   out.textContent=action==='draft'?'임시저장했어요.':'공개 페이지에 반영했어요.'
+   if(action==='publish')f.querySelector('small')?.remove()
+  }finally{f.disabled=false;if(out.textContent==='저장 중…')out.textContent='저장하지 못했어요.'}
+ }
+ btn(actions,'임시저장',()=>save('draft'))
+ btn(actions,'미리보기',()=>{
+  if(v.url&&(!url.validity.valid||!/^https?:\/\//i.test(v.url)))throw Error('외부 링크를 확인해 주세요.')
+  const page=$('#join'),crew=$('#crew'),main=$('main'),pos=main.scrollTop
+  showJoin(page,v);crew.hidden=true;page.hidden=false;top()
+  const back=btn(page,'편집으로 돌아가기',()=>{
+   removeEventListener('hashchange',clear,true);clear();crew.hidden=false;main.scrollTop=pos
+  },'btn joinBack')
+  function clear(){page.replaceChildren();page.hidden=true}
+  addEventListener('hashchange',clear,{once:true,capture:true})
+  back.focus({preventScroll:true})
+ })
+ btn(actions,'저장 및 공개',()=>save('publish'))
+}
+window.yeounMember={joinAdmin,api,calendar,calendarAdmin,upcoming,dot}
 
 function messageForm(ctx,root,k,post,reply,parent='',editing=false){
  const dear=k==='dear',id=post?.id||'',rid=reply?.id,full=!post||editing&&!reply
@@ -415,6 +494,12 @@ let generation=0
 for(const page of document.querySelectorAll('section')){
  page.addEventListener('show',async()=>{
  const token=++generation,k=page.id,[,id,target]=route()
+ if(k==='join'){
+  page.replaceChildren()
+  try{const v=await api('join');if(token===generation)showJoin(page,v)}
+  catch(e){if(token===generation)btn(page,'다시 불러오기',routeShow)}
+  window.updateBell();return
+ }
  if(k==='crew'||k==='owner')return
  if(!titles[k]&&k!=='info'&&k!=='home'){window.updateBell();return}
  const host=k==='info'?$('#history'):k==='home'?$('#latest'):page
@@ -435,3 +520,4 @@ for(const page of document.querySelectorAll('section')){
  })
 }
 })()
+

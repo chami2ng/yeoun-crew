@@ -13,6 +13,42 @@ function link(root,title,url){const a=el(root,'a',title,'btn');a.href=url;if(url
 function button(root,title,action){
  const b=el(root,'button',title,'btn');b.type='button';b.onclick=action;return b
 }
+const reactions=['❤️','😂','😮','🥹','👏']
+let closePicker=()=>{}
+function picker(trigger,selected,choose){
+ const wasOpen=trigger.getAttribute('aria-expanded')==='true'
+ closePicker()
+ if(wasOpen)return
+ const pop=el(document.body,'div',null,'moodPicker')
+ pop.setAttribute('role','group');pop.setAttribute('aria-label','감정 선택')
+ trigger.setAttribute('aria-expanded','true')
+ for(const emoji of reactions){
+  const b=button(pop,emoji,()=>{closePicker();choose(emoji)})
+  b.setAttribute('aria-pressed',String(selected===emoji))
+ }
+ const events=new AbortController()
+ function listen(target,name,fn){target?.addEventListener(name,fn,{capture:true,signal:events.signal})}
+ closePicker=()=>{
+  events.abort();pop.remove();trigger.setAttribute('aria-expanded','false');closePicker=()=>{}
+ }
+ function position(){
+  const r=trigger.getBoundingClientRect(),v=window.visualViewport
+  const x=v?.offsetLeft||0,y=v?.offsetTop||0,w=v?.width||innerWidth,h=v?.height||innerHeight
+  if(!trigger.isConnected||r.bottom<y||r.top>y+h)return closePicker()
+  pop.style.maxWidth=Math.max(1,w-16)+'px'
+  const box=pop.getBoundingClientRect()
+  pop.style.left=Math.max(x+8,Math.min(x+w-box.width-8,r.left+r.width/2-box.width/2))+'px'
+  pop.style.top=Math.max(y+8,Math.min(y+h-box.height-8,r.top-y>=box.height+14?r.top-box.height-6:r.bottom+6))+'px'
+ }
+ function outside(e){if(!pop.contains(e.target)&&!trigger.contains(e.target))closePicker()}
+ listen(document,'pointerdown',outside);listen(document,'click',outside);listen(document,'focusin',outside)
+ listen(document,'keydown',e=>{if(e.key==='Escape'){closePicker();trigger.focus()}})
+ listen(window,'hashchange',closePicker);listen(window,'resize',position)
+ listen(window,'scroll',position);listen(window.visualViewport,'resize',position)
+ listen(window.visualViewport,'scroll',position)
+ position()
+ if(trigger.matches(':focus-visible'))pop.firstChild.focus({preventScroll:true})
+}
 function form(root,title,action){
  const f=el(root,'form')
  f.onsubmit=e=>{e.preventDefault();action(Object.fromEntries(new FormData(f)))}
@@ -203,12 +239,18 @@ function board(){
     if(!r.ok)throw Error()
     const {items,moods}=await r.json()
     if(n!==seq)return
-    list.replaceChildren()
+    closePicker();list.replaceChildren()
     count.textContent='댓글 '+items.filter(m=>m.body).length
     function react(root,cid){
      const bar=el(root,'div',null,'moods')
-     for(const emoji of ['❤️','😂','😮','🥹','👏']){
+     if(cid!==null){
+      const selected=moods.find(x=>x.cid===cid&&x.mine)?.emoji
+      const trigger=button(bar,'☺ 감정',()=>picker(trigger,selected,emoji=>change('react',p.id,{cid,emoji})))
+      trigger.setAttribute('aria-expanded','false')
+     }
+     for(const emoji of reactions){
       const v=moods.find(x=>x.cid===cid&&x.emoji===emoji)
+      if(cid!==null&&!v?.total)continue
       const btn=button(bar,emoji+(v?' '+v.total:''),()=>change('react',p.id,{cid,emoji}))
       btn.setAttribute('aria-pressed',String(!!v?.mine))
      }
@@ -380,6 +422,8 @@ async function notebook(){
  if(!staff){el(dash,'p','운영진만 접근할 수 있어요.');jump(dash,'마이페이지로','#crew');return}
  const menu=el(dash,'div',null,'adminNav')
  jump(menu,'← 마이페이지','#crew');jump(menu,'회원 관리','#crew/admin');jump(menu,'일정 카테고리','#crew/admin/categories')
+ jump(menu,'JOIN 관리','#crew/admin/join')
+ if(part==='join'){await hub.joinAdmin(dash);return}
  if(part==='categories'){
  const p=el(dash,'div',null,'hub')
  await hub.calendarAdmin({p,staff,key:(await hub.api('meta')).key});return
@@ -448,5 +492,6 @@ function article(root,p){
 if(portal)refresh()
 else document.querySelector('#crew').addEventListener('show',()=>{refresh()})
 })()
+
 
 
