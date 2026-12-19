@@ -1,0 +1,62 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+:root{--reader:"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+body :is(#dashboard,#inbox,#mine,#feedback,#dear,#notice,#letter,#signal) :where(p,h3,h4,div,small,summary,button,span,textarea,input,select,label,strong,a,output):not(.top *,.myMast>small,.myIdentity small),
+body #dashboard :is(.byline span, .byline small,.inside p,.thread summary,.myPanel *,.editor *,.myIdentity strong),
+body :is(.hub .compose, .replyForm) :is(input,textarea,select,button,label),
+body #blog .bpage :is(.bitem,.bperson,.br,.bt,small,form,input,textarea,button,select,.reply,.breplies,.prose,.crewProfile),
+body #blog .bpage h2:not(.bbanner *,.prose *),
+body :is(#feedback,#dear,#notice,#inbox,#mine) .hubBody :is(p,small,a,button,textarea,input,h3),
+body #dashboard,body #blog .bpage{font-family:var(--reader);letter-spacing:normal}
+#blog .prose :is(h2,h3){font-family:inherit}
+body #blog .bbanner{font-family:YeounKR,Arial,sans-serif}
+body #blog .prose,body #dashboard .inside .content,body :is(#notice,#feedback,#dear) .reading p,body #dashboard .editor textarea,body .hub .compose textarea{font:400 16px/1.56 var(--reader);letter-spacing:normal;overflow-wrap:anywhere}
+body #blog .prose p{margin:0 0 17px}
+body #dashboard .thread summary strong,body #blog .bt,body #blog .bpage>h2,body :is(#feedback,#dear,#notice) .reading h3{font-weight:600}
+#dashboard .crewPerson{display:inline-flex;align-items:center;gap:8px;min-width:0;color:inherit;overflow-wrap:anywhere}
+#dashboard .viewSelf{font-size:13px;color:#525d70;padding:5px 10px;text-decoration:underline;text-underline-offset:4px}
+#dashboard .selfBio{font:14px/1.55 var(--reader);max-width:100%;text-align:center;overflow-wrap:anywhere}
+#blog .crewProfile{border-bottom:1px solid #dce0e6;padding:16px 0 26px;margin-bottom:24px}
+#blog .crewProfile .writer{margin:0;gap:10px}
+#blog .crewProfile p{margin:12px 0 0;font:15px/1.55 var(--reader)}
+#blog .writer .bperson{font-weight:600;max-width:100%}
+#blog .writer img{flex:none}
+#dashboard .conversation{padding:0;border-radius:0;background:transparent}
+body :is(#dashboard,#blog,#feedback,#dear) .talk{
+ position:relative;display:block;margin:0;padding:13px 12px 12px 60px!important;
+ border:0;border-bottom:1px solid #e4e7eb;background:#f6f7f9;border-radius:0;
+ color:#242832;font:14.5px/1.5 var(--reader);overflow-wrap:anywhere;scroll-margin-block:100px}
+body :is(#dashboard,#blog,#feedback,#dear) .talk.nested{margin-left:30px}
+body #dashboard .talk .byline,body #dashboard .talk .byline span,body #blog .talk .bperson,body .hub .talk>strong{display:block;margin:0;font:600 14.5px/1.45 var(--reader);color:#20242b}
+body #dashboard .talk .byline .face,body #blog .talk .bface,.talk>.anonFace{position:absolute;top:13px;left:12px;width:38px;height:38px;border-radius:50%}
+.anonFace{background:radial-gradient(circle at 50% 37%,white 18%,transparent 20%),radial-gradient(circle at 50% 92%,white 32%,transparent 34%),linear-gradient(135deg,#d5dbe4,#aeb6c4);display:block}
+body #dashboard .inside .talk>p,body :is(#blog,#feedback,#dear) .talk>p{margin:2px 0 3px;white-space:pre-wrap;font:400 14.5px/1.5 var(--reader);color:#252931}
+body :is(#dashboard,#blog,#feedback,#dear) .talk .talkTools{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:0 9px;margin:0;padding:0}
+body :is(#dashboard,#blog,#feedback,#dear) .talk .talkTools :is(button,small),body #dashboard .inside .talk .moods button[type=button]{font:400 12px/1.5 var(--reader);color:#646d7b;min-height:26px;display:inline-flex;align-items:center;border:0;box-shadow:none;background:none;margin:0;padding:0;letter-spacing:0}
+body #dashboard .inside .talk .moods button[aria-pressed=true]{color:#1f355a;font-weight:650;text-decoration:underline}
+body :is(#dashboard,#blog,#feedback,#dear) form.replyForm{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#fff;width:100%;max-width:none;margin:14px 0;padding:10px;border-top:1px solid #e1e5ec;box-sizing:border-box}
+body form.replyForm .replyTarget{width:100%;display:flex;align-items:center;gap:10px;font:13px var(--reader);margin:0}
+body form.replyForm .replyTarget:empty,body form.replyForm .boardhead small,body #blog form.replyForm .composeFace span{display:none}
+body :is(#dashboard,#blog,#feedback,#dear) .replyForm :is(.boardhead,.strip){margin:0;padding:0;display:flex;width:auto}
+body :is(#dashboard,#blog,#feedback,#dear) form.replyForm :is(.composeFace,img){width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background-color:#e7eaf0}
+body #dashboard .replyForm .face:not(.custom){object-fit:contain;padding:4px}
+body :is(#dashboard,#blog,#feedback,#dear) form.replyForm label{display:block;flex:1;min-width:0;margin:0;padding:0}
+body :is(#dashboard,#blog,#feedback,#dear) form.replyForm textarea{flex:1;min-width:0;width:100%;border:0;border-radius:16px;display:block;background:#f3f5f8;padding:8px 12px;margin:0;min-height:40px;height:40px;max-height:108px;resize:none;font:16px/1.45 var(--reader)}
+body :is(#dashboard,#blog,#feedback,#dear) form.replyForm button{border:none;border-radius:0;box-shadow:none;color:#394763;background:none;padding:5px 2px;margin:0;font:600 13px var(--reader);min-height:32px}
+@media(max-width:760px){
+ body main :is(#feedback,#dear,#notice,#inbox,#blog,#crew.profilePage):not([hidden]){width:100%;max-width:100%;padding-inline:16px;box-sizing:border-box}
+ body main section:not(#home):not([hidden]):has(.thread[open] .replyForm,.breplies .replyForm,.hubBody .replyForm){padding-bottom:calc(190px + var(--keyboard,0px) + env(safe-area-inset-bottom));transform:none;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
+ body :is(#dashboard,#blog,#feedback,#dear) form.replyForm{position:fixed;z-index:800;inset:auto 0 var(--keyboard,0px);margin:0;max-width:none;padding:9px 14px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #27334d09}
+ body main:has(section:not([hidden]) :is(.thread[open],.breplies,.hubBody) .replyForm){scroll-padding-bottom:calc(160px + var(--keyboard,0px))}
+}
+
+#dashboard .heroLink{display:flex;flex-direction:column;align-items:center;overflow-wrap:anywhere;max-width:100%;color:inherit}
+#dashboard .inside .boardText .content{margin:0 0 17px}
+body #blog .bpage .prose :is(h2,h3,small){font-family:inherit}
+body #dashboard .talk .byline a{font-weight:600}
+body #dashboard .talk .byline a span{line-height:1.45}
+body .talkTools button{touch-action:manipulation}
+body section .talkTools button:before{display:none!important}
+body #blog .bpage .bbanner, body #blog .bpage .bbanner h2{font-family:YeounKR,Arial,sans-serif}
+body #blog .bpage h3:not(.prose *),body #blog .bpage .reactions button,body #blog .bpage .br button,body #blog .bpage form button,body #dashboard :is(.thread .btn,.editor .btn,.moods button),body #dashboard .myPanel :is(label,input,summary,button){font-family:var(--reader)}
+body #blog .bpage form.replyForm button{font-size:13px}
+body #dashboard .talk .crewPerson{display:inline}

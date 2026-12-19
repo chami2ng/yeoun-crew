@@ -417,7 +417,20 @@ function messageForm(ctx,root,k,post,reply,parent='',editing=false){
  const out=await api(k,id,{title:v.title,topic:v.topic,body:v.body,url:v.url,parent,rid,action:editing?'edit':full?'create':'reply'})
  clear();go('#'+k+'/'+out.id)
  })
- if(editing||parent||full)btn(row,'닫기',()=>f.remove(),'quiet')
+ if(!full&&!editing){
+ f.classList.add('replyForm')
+ const to=el(f,'div',null,'replyTarget')
+ if(parent){
+ const person=post.replies.find(v=>v.id===parent)
+ el(to,'span','익명 '+num(person.num)+'님에게 답글')
+ btn(to,'취소',()=>{f.remove();messageForm(ctx,root,k,post)},'quiet')
+ }
+ const face=el(f,'span',null,'anonFace composeFace')
+ f.prepend(to,face);input.placeholder=dear?'답장을 남겨주세요':'익명으로 합평을 남겨주세요'
+ input.parentElement.firstChild.remove();input.setAttribute('aria-label',input.placeholder)
+ window.crewDock(f,root)
+ }
+ if(editing||full)btn(row,'닫기',()=>f.remove(),'quiet')
  if(parent||editing)input.focus()
 }
 async function discussions(ctx,k,id,target){
@@ -439,11 +452,12 @@ async function discussions(ctx,k,id,target){
  }
  const t=await api(k,id),path='#'+k+'/'+id
  a(bar(p),'← 목록','#'+k)
- const root=el(p,'div',null,'reading')
+ const root=el(p,'div',null,'reading'),composeArea=el(p,'div')
  function actions(root,r){
  const obj=r||t,buttons=bar(root),area=el(root,'div')
  const open=(editing,parent)=>{area.replaceChildren();messageForm(ctx,area,k,t,editing?r:null,parent,editing)}
- if(!dear&&r&&!r.parent)btn(buttons,'답글',()=>open(false,r.id),'quiet')
+ if(r){buttons.classList.add('talkTools');el(buttons,'small',new Date(r.created).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))}
+ if(!dear&&r&&!r.parent)btn(buttons,'답글',()=>{composeArea.replaceChildren();messageForm(ctx,composeArea,k,t,null,r.id)},'quiet')
  if(obj.mine)btn(buttons,'수정',()=>open(true,''),'quiet')
  if(staff&&dear)btn(buttons,obj.hidden?'다시 공개':'숨김',async()=>{await api(k,id,{action:'hide',rid:r?.id});routeShow()},'quiet')
  if(staff||obj.mine)btn(buttons,'삭제',async()=>{if(confirm('삭제할까요?')){await api(k,id,{action:'delete',rid:r?.id});go(r?path:'#'+k)}},'quiet')
@@ -456,11 +470,11 @@ async function discussions(ctx,k,id,target){
  const item=el(p,'div',null,'answer'+(r.parent?' nested':''))
  if(!r.body){el(item,'small','삭제된 합평입니다.');return}
  if(r.id===target)anchor=item
- el(item,'small',(r.hidden?'숨김 · ':'')+(dear?'여운의 답장 ':'익명 ')+num(r.num)+' · '+stamp(r.created))
+ item.classList.add('talk');el(item,'span',null,'anonFace');el(item,'strong',(r.hidden?'숨김 · ':'')+(dear?'여운의 답장 ':'익명 ')+num(r.num))
  el(item,'p',r.body);actions(item,r)
  }
  for(const r of t.replies.filter(x=>!x.parent)){draw(r);t.replies.filter(x=>x.parent===r.id).forEach(draw)}
- if(member&&!t.hidden)messageForm(ctx,p,k,t)
+ p.append(composeArea);if(member&&!t.hidden)messageForm(ctx,composeArea,k,t)
  if(target){if(anchor)anchor.scrollIntoView({block:'center'});else el(p,'p','삭제된 댓글이에요.')}
 }
 async function personal(ctx,k){

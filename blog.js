@@ -45,7 +45,7 @@ function photo(p,file,id,cl,alt='본문 이미지',zoom=true){
  return img
 }
 function author(p,x){
- const l=a(p,'',hash('author',x.author),'bperson')
+ const l=ctx.member?a(p,'',hash('author',x.author),'bperson'):el(p,'span',null,'bperson')
  if(x.avatar)photo(l,x.avatar,'','bface',x.name,false)
  else el(l,'img',null,'bface fallback').src='yeoun.png'
  el(l,'span',x.name);return l
@@ -63,7 +63,7 @@ function actions(p,x,detail=false){
  const b=btn(row,heart(),async()=>{await send('like',{id:x.id,on:!x.liked});x.likes+=x.liked?-1:1;x.liked=!x.liked;b.textContent=heart()});b.title='공감'
  }else el(row,'span',heart())
  if(detail)el(row,'span','댓글 '+x.comments);else a(row,'댓글 '+x.comments,link+'/comments')
- if(detail||x.mine)el(row,'span','조회 '+x.views)
+ if(detail||x.mine||here.startsWith('#blog/author/'))el(row,'span','조회 '+x.views)
  if(ctx.member&&open){const b=btn(row,x.saved?'✓ 스크랩':'스크랩',async()=>{await send('save',{id:x.id,on:!x.saved});x.saved=!x.saved;b.textContent=x.saved?'✓ 스크랩':'스크랩';if(!x.saved&&here==='#blog/saved')refresh()},'push')}
  if(detail&&open)btn(row,'공유',async()=>{const url=new URL(link,location.href).href;if(navigator.share){try{await navigator.share({url,title:x.title})}catch(e){if(e.name!=='AbortError')throw e}}else{try{await navigator.clipboard.writeText(url);alert('링크를 복사했어요.')}catch{prompt('링크 복사',url)}}})
  if(detail&&open)btn(row,'링크 복사',async()=>{const u=new URL(link,location.href).href;try{await navigator.clipboard.writeText(u);alert('링크를 복사했어요.')}catch{prompt('링크 복사',u)}})
@@ -129,7 +129,8 @@ async function listing(p,mode,id){
  if(!append)results.replaceChildren()
  if(mode==='mine'||mode==='manage'){intro.textContent='총 '+data.total+'편'}
  if(data.person){
- intro.replaceChildren();const by=bar(intro,'writer');author(by,data.person);el(by,'small','포스팅 '+data.total);sub(by,data.person)
+ intro.replaceChildren();intro.className='crewProfile'
+ const by=bar(intro,'writer');author(by,data.person);el(by,'small',data.person.role);el(by,'small','포스팅 '+data.total);sub(by,data.person)
  if(data.person.bio)el(intro,'p',data.person.bio)
  }
  for(const x of data.items)item(results,x,mode)
@@ -178,8 +179,18 @@ function bodyView(p,x){
 function thread(p,x,items,target){
  const area=el(p,'div',null,'breplies');el(area,'h3','댓글 '+x.comments)
  function composer(host,parent='',r=null){
+ if(!r)area.querySelector('.mainReply')?.remove()
+
  const f=el(host,'form',null,'respond'),cid=r?.id||uuid()
+ if(!r){
+ f.classList.add('mainReply','replyForm')
+ const to=el(f,'div',null,'replyTarget')
+ if(parent){el(to,'span',items.find(v=>v.id===parent).name+'님에게 답글');btn(to,'취소',()=>{const draft=text.value;composer(area).querySelector('textarea').value=draft})}
+ author(f,ctx.who).classList.add('composeFace')
+
+ }
  const text=field(f,r?'수정':parent?'답글':'댓글',r?.body||'','area');text.required=true;text.maxLength=4000
+ if(!r){text.parentElement.firstChild.remove();text.placeholder='댓글을 남겨주세요';window.crewDock(f,area)}
  const b=el(f,'button',r?'수정 완료':'등록');b.type='submit'
  f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{await send(r?'editComment':'comment',{id:x.id,cid,parent,text:text.value});nav(hash('p',x.id,cid))}catch(err){alert(err.message)}finally{b.disabled=false}}
  return f
@@ -191,10 +202,14 @@ function thread(p,x,items,target){
  const block=el(area,'div',null,'reply'+(r.parent?' nested':''))
  if(r.id===target)anchor=block
  if(!r.body){el(block,'small','삭제된 댓글입니다.');return}
- const by=bar(block,'by');author(by,r);el(by,'small',day(r.at,true))
+ block.classList.add('talk');author(block,r)
  el(block,'p',r.body)
  const tools=bar(block,'tools'),box=el(block,'div')
- const toggle=edit=>{if(box.childElementCount){box.replaceChildren();return}composer(box,r.id,edit?r:null).querySelector('textarea').focus()}
+ tools.classList.add('talkTools');el(tools,'small',day(r.at,true))
+ const toggle=edit=>{if(!edit){
+ const old=area.querySelector('.mainReply textarea')?.value||''
+ const input=composer(area,r.id).querySelector('textarea');input.value=old;input.focus();return}
+ if(box.childElementCount){box.replaceChildren();return}composer(box,r.id,edit?r:null).querySelector('textarea').focus()}
  if(!r.parent&&ctx.member&&x.allow&&!x.hidden&&x.scope!=='private')btn(tools,'답글',()=>toggle(false))
  if(r.mine)btn(tools,'수정',()=>toggle(true))
  if(r.mine||ctx.staff&&x.scope!=='private')btn(tools,'삭제',async()=>{
@@ -227,7 +242,7 @@ async function detail(p,id,target){
  }
  if(x.kind==='post'){
  thread(p,x,replies,target)
- if(more.length){el(p,'h3',x.name+'의 다른 글');for(const v of more)a(p,v.title,hash('p',v.id),'bline')}
+ if(more.length){const other=el(p,'h3');if(ctx.member)a(other,x.name,hash('author',x.author));else other.textContent=x.name;other.append('의 다른 글');for(const v of more)a(p,v.title,hash('p',v.id),'bline')}
  }
 }
 async function upload(file){
@@ -489,7 +504,7 @@ async function show(keep=false){
  else if(mode==='edit'&&ctx.member)await editor(p,id)
  else if(mode==='collection'&&ctx.member)await collection(p,id)
  else if(mode==='setup'&&ctx.staff)await setup(p)
- else if(!mode||mode==='author'||Object.hasOwn(labels,mode)&&ctx.member)await listing(p,mode,id)
+ else if(!mode||mode==='author'&&ctx.member||Object.hasOwn(labels,mode)&&ctx.member)await listing(p,mode,id)
  else throw Error('접근 권한을 확인해 주세요.')
  if(keep&&n===version)main.scrollTop=y
  }catch(e){el(p,'p',e.message,'empty');a(p,'블로그로 돌아가기','#blog')}

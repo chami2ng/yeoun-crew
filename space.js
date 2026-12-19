@@ -152,9 +152,11 @@ function portrait(root,id,name){
  }
  return i
 }
-function byline(root,id,name,when){
+function byline(root,id,name,when,profile){
  const row=el(root,'div',null,'byline')
- portrait(row,id,name);el(row,'span',name);if(when)el(row,'small',stamp(when))
+ const who=profile?jump(row,'','#blog/author/'+profile,'crewPerson'):row
+ portrait(who,id,name);el(who,'span',name);if(when)el(row,'small',stamp(when))
+ return row
 }
 function photoSettings(p){
  const area=el(p,'div',null,'avatarEdit')
@@ -194,7 +196,7 @@ function board(){
  button(tools,'새로고침',refresh)
  const write=button(tools,'＋ 글쓰기',()=>{editor.hidden=!editor.hidden;write.textContent=editor.hidden?'＋ 글쓰기':'접기';if(!editor.hidden)title.focus()})
  const editor=el(dash,'div',null,'editor');editor.hidden=true
- byline(editor,data.avatar,data.account.name)
+ byline(editor,data.avatar,data.account.name,null,data.account.id)
  const f=form(editor,'등록하기',v=>request({...v,category:'자유게시판',action:'write'}))
  const title=field(f,'제목','title',80);title.placeholder='제목을 입력해 주세요'
  const body=field(f,'내용','body',5000,'textarea');body.placeholder='크루원들과 나누고 싶은 이야기를 적어주세요.'
@@ -208,14 +210,15 @@ function board(){
  for(const p of posts){
   const box=el(dash,'details',null,'thread'),row=el(box,'summary')
   const left=el(row,'div')
-  el(left,'strong',p.title);byline(left,p.avatar,p.author,p.created)
+  el(left,'strong',p.title);byline(left,p.avatar,p.author,p.created,p.profile)
   const count=el(row,'span','댓글 '+p.replies,'count')
   const inner=el(box,'div',null,'inside')
-  el(inner,'p',p.body,'content')
+  const bodyText=el(inner,'div',null,'boardText')
+  for(const paragraph of p.body.split(/\n[ \t]*\n+/))el(bodyText,'p',paragraph,'content')
   if(data.staff||p.mine)button(inner,'글 삭제',()=>{if(confirm('이 글과 달린 댓글을 함께 삭제할까요?'))request({action:'delete',id:p.id})})
   const area=el(inner,'div',null,'conversation')
   const list=el(area,'div'),reply=el(area,'form'),input=el(reply,'textarea')
-  const who=el(reply,'div');reply.prepend(who);byline(who,data.avatar,data.account.name)
+  const who=portrait(reply,data.avatar,data.account.name);reply.prepend(who);who.classList.add('composeFace');reply.classList.add('replyForm')
   input.placeholder='댓글을 남겨주세요';input.setAttribute('aria-label',p.title+' 댓글');input.maxLength=1000;input.required=true
   const bottom=el(reply,'div',null,'boardhead'),meter=el(bottom,'small','0 / 1,000')
   const send=el(bottom,'button','댓글 등록','btn');send.type='submit'
@@ -223,7 +226,7 @@ function board(){
   input.oninput=()=>{meter.textContent=input.value.length+' / 1,000'}
   let seq=0,parent=0,jump=pid==p.id
   const draft=key+':'+p.id
-  const target=el(reply,'div',null,'actions');reply.prepend(target)
+  const target=el(reply,'div',null,'actions');reply.prepend(target);target.classList.add('replyTarget')
   function choose(m){
    parent=m?.id||0;sessionStorage.setItem(draft+':reply',String(parent));target.replaceChildren()
    if(m){el(target,'small',m.author+'님에게 답글');button(target,'취소',()=>choose())}
@@ -264,11 +267,14 @@ function board(){
      const item=el(list,'div',null,'comment'+(m.parent?' nested':'')),meta=el(item,'div',null,'boardhead')
      if(!m.body){el(meta,'small','삭제된 댓글입니다.');return}
      if(m.id==cid)anchor=item
-     byline(meta,m.avatar,m.author,m.created)
-     if(m.mine||data.staff)button(meta,'삭제',()=>{if(confirm('이 댓글을 삭제할까요?'))change('deleteComment',m.id)})
+     item.classList.add('talk')
+     const person=byline(meta,m.avatar,m.author,null,m.profile)
+     item.append(person);meta.remove()
      el(item,'p',m.body)
-     const bar=react(item,m.id)
-     if(!m.parent)button(bar,'답글',()=>choose(m))
+     const tools=react(item,m.id);tools.classList.add('talkTools')
+     tools.prepend(el(tools,'small',stamp(m.created)))
+     if(!m.parent)button(tools,'답글',()=>choose(m))
+     if(m.mine||data.staff)button(tools,'삭제',()=>{if(confirm('이 댓글을 삭제할까요?'))change('deleteComment',m.id)})
     }
     for(const m of items.filter(m=>!m.parent)){draw(m);items.filter(x=>x.parent===m.id).forEach(draw)}
     if(jump){jump=false;if(cid&&!anchor)status.textContent='삭제된 댓글이에요.';(anchor||box).scrollIntoView({block:'center'})}
@@ -288,7 +294,11 @@ function board(){
   }
   reply.onsubmit=e=>{e.preventDefault();if(input.value.trim())change('comment',p.id);else input.focus()}
   if(jump)box.open=true
-  box.ontoggle=()=>{if(box.open)load()}
+  box.ontoggle=()=>{if(box.open){
+    {for(const other of dash.querySelectorAll('.thread[open]'))if(other!==box)other.open=false
+    window.crewDock(reply,box)}
+    load()
+  }}
  }
 }
 function stamp(t){return new Date(t).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
@@ -365,8 +375,27 @@ function settings(root,a){
  }
  const info=group('회원 정보 수정')
  photoSettings(info)
- const bio=edit(info,'소개 저장',async v=>{await requestInfo({action:'bio',bio:v.bio});a.bio=v.bio})
- const bi=field(bio,'나만 보는 한 줄 소개 · 100자','bio',100);bi.value=a.bio;bi.required=false;bio.prepend(bi.parentElement)
+ const nick=edit(info,'닉네임 저장',async v=>{
+   const result=await requestInfo({action:'nickname',nickname:v.nickname})
+   a.name=result.name;ni.value=a.name;current.textContent='현재 닉네임 · '+a.name
+   dash.querySelector('.myIdentity strong').textContent=a.name
+   dash.querySelector('.myIdentity img').alt=a.name+' 프로필'
+ })
+ const current=el(nick,'small','현재 닉네임 · '+a.name)
+ const ni=field(nick,'새 닉네임','nickname',24)
+ const check=button(nick,'중복 확인',async()=>{
+   const v=ni.value;check.disabled=true
+   try{await requestInfo({action:'checkNickname',nickname:v});if(ni.value===v)note.textContent='사용할 수 있어요.'}
+   catch(e){if(ni.value===v)note.textContent=e.message}finally{check.disabled=false}
+ })
+ ni.autocomplete='nickname';const note=nick.querySelector('output');note.setAttribute('aria-live','polite')
+ nick.prepend(current,ni.parentElement,check);ni.oninput=()=>note.textContent=''
+ const bio=edit(info,'소개 저장',async v=>{
+   const result=await requestInfo({action:'bio',bio:v.bio,share:true})
+   bi.value=a.bio=result.bio
+   const line=dash.querySelector('.selfBio');line.textContent=a.bio;line.hidden=!a.bio
+ })
+ const bi=field(bio,'한 줄 소개 · 저장하면 크루원에게 공개돼요 (100자)','bio',100);bi.value=a.bio;bi.required=false;bio.prepend(bi.parentElement)
  const account=edit(info,'아이디 변경',async v=>{const result=await auth({...v,action:'account'});if(savedLogin()===a.login)remember(result.login);a.login=result.login;account.elements.login.value=a.login})
  row(account,'로그인 아이디','login','text',a.login);row(account,'현재 비밀번호','current','password')
  const pw=edit(group('비밀번호 변경'),'비밀번호 변경',v=>auth({...v,action:'password'}))
@@ -394,6 +423,7 @@ function settings(root,a){
 async function requestInfo(payload){
  const r=await yeounFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
  const v=await r.json();if(!r.ok)throw Error(v.error||'다시 시도해 주세요.')
+ return v
 }
 function myActivity(root,active){
  const list=[['posts','내가 작성한 게시글'],['comments','내가 남긴 댓글'],['requests','내가 요청한 합평'],['reviews','내가 작성한 합평'],['answers','내가 남긴 창작 상담 답변'],['letters','내게 온 레터']]
@@ -437,8 +467,12 @@ async function notebook(){
  el(mast,'small','YEOUN / MY PAGE')
  const bell=iconLink(mast,'알림함','#inbox','bell');iconLink(mast,'설정','#crew/settings','settings')
  const hero=el(dash,'div',null,'myIdentity')
- const avatar=portrait(hero,data.avatar,a.name);avatar.alt=a.name+' 프로필'
- el(hero,'strong',a.name);el(hero,'small','YEOUN MEMBER');el(hero,'em','Leave an afterglow.')
+ const preview=jump(hero,'','#blog/author/'+a.id,'heroLink')
+ const avatar=portrait(preview,data.avatar,a.name);avatar.alt=a.name+' 프로필'
+ el(preview,'strong',a.name);el(hero,'small','YEOUN MEMBER')
+ const bioLine=el(hero,'div',a.bio,'selfBio');bioLine.hidden=!a.bio
+ jump(hero,'내 프로필 보기','#blog/author/'+a.id,'viewSelf')
+ el(hero,'em','Leave an afterglow.')
  const tabs=el(dash,'div',null,'myTabs')
  for(const [id,title,url] of [['home','홈','#crew'],['activity','내 활동','#crew/activity'],['schedule','일정','#calendar'],['settings','설정','#crew/settings']]){
  const l=jump(tabs,title,url,'myTab');if(mode===id)l.setAttribute('aria-current','page')
@@ -469,10 +503,14 @@ async function notebook(){
 function manage(){
  el(dash,'p','밴드에서 채티명과 가입 아이디를 대조한 뒤 승인해 주세요. 운영진은 가입 신청 정보와 비공개 시그널, 연락처를 볼 수 있어요.')
  button(dash,'새로고침',refresh)
+ if(data.history?.length){
+ const log=el(dash,'details');el(log,'summary','닉네임 변경 이력')
+ for(const h of data.history)el(log,'p',h.name+' · '+h.previous+' → '+h.next+' · '+stamp(h.changed))
+ }
  if(!data.applications.length)el(dash,'p','신청 내역이 없어요.')
  for(const person of data.applications){
  const item=el(dash,'div',null,'entry')
- el(item,'strong',person.name+' · '+({pending:'승인 대기',approved:'크루원',staff:'운영진'})[person.state])
+ el(item,'strong',person.name+(person.nickname?' ('+person.nickname+')':'')+' · '+({pending:'승인 대기',approved:'크루원',staff:'운영진'})[person.state])
  el(item,'p',person.login+' · '+date(person.created))
  const bar=el(item,'div',null,'actions')
  function change(label,action){button(bar,label,()=>{if(confirm(person.name+' · '+label+' 처리할까요?'))request({action,id:person.id})})}
