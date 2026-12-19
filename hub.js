@@ -67,12 +67,12 @@ function display(p,k,v,cats=[]){
  if(v.url)a(art,v.id==='nine'?'아홉 번째 항해 · 티저 감상하기 ↗':'관련 링크 ↗',v.url,'textlink')
  for(const w of v.works||[]){if(!w.title&&!w.author&&!w.url)continue;const row=el(art,'div',null,'row');a(row,w.title,w.url);el(row,'small',w.author);if(w.url)a(row,'채티 ↗',w.url)}
 }
-const back={history:'info',amount:'info',category:'magazine',group:'archive'}
-const labels={amount:'누적 크루 운영 금액',history:'연혁',category:'카테고리',group:'목차',archive:'활동 기록',magazine:'매거진',notice:'공지',calendar:'일정'}
+const back={caltype:'crew/admin/categories',history:'info',amount:'info',category:'magazine',group:'archive'}
+const labels={caltype:'카테고리',amount:'누적 크루 운영 금액',history:'연혁',category:'카테고리',group:'목차',archive:'활동 기록',magazine:'매거진',notice:'공지',calendar:'일정'}
 function admin(ctx,p,k,v={},opts=[]){
  if(!ctx.staff)return
  btn(p,v.id?'수정':labels[k]+' 추가',()=>editor(ctx,k,v,opts),'quiet')
- if(v.id&&k!=='amount')btn(p,'삭제',async()=>{if(confirm('이 기록을 삭제할까요?')){await api(k,v.id,{action:'delete',updated:v.updated});go('#'+(back[k]||k))}},'quiet')
+ if(v.id&&k!=='amount')btn(p,'삭제',async()=>{if(confirm(k==='caltype'?'카테고리를 삭제할까요? 해당 일정은 미분류로 남아요.':'이 기록을 삭제할까요?')){await api(k,v.id,{action:'delete',updated:v.updated});go('#'+(back[k]||k))}},'quiet')
 }
 function editor(ctx,k,orig,opts){
  const [v,save,clear]=draft(ctx.key+k+(orig.id||orig.parent||'new')+(orig.updated||''),{images:[],works:[],...orig})
@@ -90,7 +90,8 @@ function editor(ctx,k,orig,opts){
  input('공지 유형',v,'topic');input('공개 범위',v,'scope','select',[['all','전체 공개'],['members','크루원 전용']]);input('상단 고정 ',v,'pin','checkbox')
  }
  if(k==='archive')input('활동 기간 또는 관련 날짜',v,'date')
- if(k==='calendar'){input('시작일',v,'date','date');input('종료일',v,'end','date');input('진행 시간',v,'time')}
+ if(k==='caltype'){v.color=v.color||'#596f94';input('표시 색상',v,'color','color')}
+ const prepare=k==='calendar'?calendarInputs(f,v,opts,save):null
  if(issue||k==='archive'||k==='calendar'){
  input(k==='notice'?'본문':k==='calendar'?'상세 안내':'소개',v,'body','area')
  if(k==='archive')input('활동 내용 및 결과',v,'result','area')
@@ -116,7 +117,7 @@ function editor(ctx,k,orig,opts){
  if(loading)throw Error('이미지 처리 중이에요.')
  if(busy)return
  busy=true
- try{const r=await api(k,v.id,{...v,state,action:'save'});clear();go('#'+(back[k]||k)+(['magazine','notice','archive','calendar'].includes(k)?'/'+r.id:''))}finally{busy=false}
+ try{prepare?.();const r=await api(k,v.id,{...v,state,action:'save'});clear();go('#'+(back[k]||k)+(['magazine','notice','archive','calendar'].includes(k)?'/'+r.id:''))}finally{busy=false}
  }
  if(issue){
  btn(line,'미리보기',()=>{if(loading)throw Error('이미지 처리 중이에요.');f.hidden=true;preview.replaceChildren();btn(preview,'편집으로 돌아가기',()=>{preview.replaceChildren();f.hidden=false;top()});display(preview,k,v,opts);top()})
@@ -194,39 +195,132 @@ async function archive(ctx,id){
  }
  groups.filter(g=>!g.parent).forEach((x,i)=>draw(p,x,i))
 }
-let selected=now()
-async function calendar(ctx,id){
- const {p,staff}=ctx,events=await api('calendar')
+let selected=now(),filterType='*'
+const plus=(d,n)=>day(Date.parse(d)+n*86400000)
+const diff=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/86400000)
+function occurrence(x,when){
+ if(x.date>when)return null
+ let start=x.date
+ const duration=diff(x.end,x.date)
+ if(x.repeat==='month'||x.repeat==='year'){
+  const [y,m]=when.split('-').map(Number),[,mo,da]=x.date.split('-').map(Number)
+  const compute=(offset)=>{
+   const month=x.repeat==='month'?m-offset:mo,year=x.repeat==='year'?y-offset:y
+   return day(Date.UTC(year,month-1,Math.min(da,new Date(Date.UTC(year,month,0)).getUTCDate())))
+  }
+  start=compute(0)
+  if(start>when)start=compute(1)
+ }
+ const end=plus(start,duration)
+ return start>=x.date&&end>=when?{...x,start,finish:end}:null
+}
+function upcoming(events,count=3){
+ const found=[],seen=new Set(),today=now()
+ for(let i=0;i<=366&&found.length<count;i++){
+ const when=plus(today,i)
+ for(const x of events){
+ if(seen.has(x.id))continue
+ const match=occurrence(x,when)
+ if(match){found.push({...match,when});seen.add(x.id)}
+ }}
+ for(const x of events)if(!seen.has(x.id)&&x.date>today)found.push({...x,when:x.date})
+ return found.sort((x,y)=>x.when.localeCompare(y.when)||x.time.localeCompare(y.time)).slice(0,count)
+}
+function dot(p,t){
+ const i=el(p,'i',null,'categoryDot');i.style.backgroundColor=t?.color||'#8b9199';i.title=t?.title||'미분류';return i
+}
+function calendarInputs(f,v,types,save){
+ const cat=field(f,'카테고리',v,'type','select',[['','미분류'],...types.map(x=>[x.id,x.title])])
+ const dates=el(f,'div',null,'datePair'),start=field(dates,'시작일',v,'date','date'),end=field(dates,'종료일',v,'end','date')
+ const birthday=el(f,'div',null,'datePair')
+ const parts=key=>Array.from({length:key},(_,i)=>[num(i+1),String(i+1)])
+ const month=field(birthday,'생일 월',{month:v.birthMonth||v.date.slice(5,7)},'month','select',parts(12))
+ const dd=field(birthday,'일',{dd:v.birthDay||v.date.slice(8)},'dd','select',parts(31))
+ month.addEventListener('input',()=>v.birthMonth=month.value)
+ dd.addEventListener('input',()=>v.birthDay=dd.value)
+ const repeat=field(f,'반복',v,'repeat','select',[['none','반복 없음'],['month','매월 반복'],['year','매년 반복']])
+ const whole=field(f,'종일 ',v,'allDay','checkbox'),time=field(f,'진행 시간',v,'time')
+ const isBirth=()=>v.type==='cal-birthday'||types.find(t=>t.id===v.type)?.title==='생일'
+ function sync(){
+  dates.hidden=isBirth()&&v.repeat==='year';birthday.hidden=!dates.hidden
+  time.parentElement.hidden=whole.checked
+ }
+ let previous=start.value
+ start.addEventListener('input',()=>{if(v.end===previous||v.end<v.date)end.value=v.end=v.date;previous=v.date})
+ cat.onchange=()=>{if(isBirth()){v.repeat=repeat.value='year';v.allDay=whole.checked=true}sync();save()}
+ whole.onchange=repeat.onchange=()=>{sync();save()}
+ sync()
+ return ()=>{
+  if(!birthday.hidden){
+   const md=month.value+'-'+dd.value
+   let yr=Number(now().slice(0,4));if(md==='02-29')while(new Date(Date.UTC(yr,2,0)).getUTCDate()!==29)yr--
+   const date=yr+'-'+md
+   if(isNaN(Date.parse(date))||day(Date.parse(date))!==date)throw Error('해당 월에 있는 날짜를 선택해 주세요.')
+   v.date=v.end=date
+  }
+ }
+}
+async function calendar(ctx,id,when){
+ const {p,staff}=ctx,[events,types]=await Promise.all([api('calendar'),api('caltype')])
+ types.reverse()
+ const getType=x=>types.find(t=>t.id===x.type)
  const focus=events.find(x=>x.id===id)
  if(id&&!focus)el(p,'p','삭제된 일정이에요.')
- if(focus)selected=focus.date
- const host=el(p,'div')
+ if(focus){filterType='*';selected=when&&/^\d{4}-\d\d-\d\d$/.test(when)&&!isNaN(Date.parse(when))&&occurrence(focus,when)?when:upcoming([focus],1)[0]?.when||focus.date}
+ if(!types.some(t=>t.id===filterType)&&filterType!=='')filterType='*'
+ const host=el(p,'div',null,'agenda')
  function draw(){
  host.replaceChildren()
  const [y,m]=selected.split('-').map(Number)
  const move=n=>{selected=day(Date.UTC(y,m-1+n,1));draw()}
- const line=bar(host);btn(line,'‹ 이전 달',()=>move(-1),'quiet');el(line,'strong',y+'. '+num(m));btn(line,'다음 달 ›',()=>move(1),'quiet')
- if(staff)admin(ctx,line,'calendar',{date:selected,end:selected})
+ const line=bar(host);line.classList.add('monthHead')
+ btn(line,'‹',()=>move(-1),'quiet').setAttribute('aria-label','이전 달');el(line,'strong',y+'. '+num(m));btn(line,'›',()=>move(1),'quiet').setAttribute('aria-label','다음 달')
+ btn(line,'오늘',()=>{selected=now();draw()},'quiet')
+ btn(line,'＋ 일정 추가',()=>editor(ctx,'calendar',{date:selected,end:selected,type:filterType==='*'?'':filterType,repeat:filterType==='cal-birthday'?'year':'none',allDay:filterType==='cal-birthday'},types),'quiet')
+ const opts=bar(host);opts.classList.add('filters')
+ for(const t of [{id:'*',title:'전체'},...types,...events.some(x=>!getType(x))?[{id:'',title:'미분류'}]:[]]){
+ const button=btn(opts,t.title,()=>{filterType=t.id;draw()},'quiet')
+ if(t.id!=='*')button.prepend(dot(button,t))
+ button.setAttribute('aria-pressed',String(t.id===filterType))
+ }
+ const filtered=events.filter(x=>filterType==='*'||(getType(x)?.id||'')===filterType)
+ const on=d=>filtered.map(x=>occurrence(x,d)).filter(Boolean)
  const grid=el(host,'div',null,'month')
  for(const t of '일월화수목금토')el(grid,'small',t)
  for(let i=0;i<new Date(y,m-1,1).getDay();i++)el(grid,'span')
- const on=d=>events.filter(x=>x.date<=d&&x.end>=d)
  for(let i=1;i<=new Date(y,m,0).getDate();i++){
- const d=selected.slice(0,8)+num(i),count=on(d).length
- const b=btn(grid,i,()=>{selected=d;draw()},count?'marked':'day')
- b.setAttribute('aria-pressed',String(d===selected));b.setAttribute('aria-label',d+' 일정 '+count+'개')
+ const d=selected.slice(0,8)+num(i),items=on(d)
+ const b=btn(grid,i,()=>{selected=d;draw()},'day')
+ b.setAttribute('aria-pressed',String(d===selected));b.setAttribute('aria-label',d+' 일정 '+items.length+'개')
+ const dots=el(b,'span',null,'dots')
+ for(const t of new Set(items.map(getType)))dot(dots,t)
  }
  el(host,'h4',selected.replaceAll('-','.'))
- if(!on(selected).length)el(host,'small','등록된 일정이 없어요.')
- for(const x of on(selected).sort((a,b)=>Number(b.id===id)-Number(a.id===id))){
- const d=el(host,'details');d.open=x.id===id||on(selected).length===1
- el(d,'summary',x.title);el(d,'small',x.date+' ~ '+x.end+'　'+x.time);el(d,'p',x.body)
+ const active=on(selected)
+ if(!active.length)el(host,'small','등록된 일정이 없어요.')
+ for(const x of active.sort((a,b)=>Number(b.id===id)-Number(a.id===id))){
+ const d=el(host,'details');d.open=x.id===id||active.length===1
+ const sum=el(d,'summary');dot(sum,getType(x));el(sum,'span',x.title)
+ const desc=[getType(x)?.title||'미분류',x.start+(x.finish!==x.start?' ~ '+x.finish:''),x.allDay?'종일':x.time,{month:'매월 반복',year:'매년 반복'}[x.repeat]]
+ el(d,'small',desc.filter(Boolean).join(' · '));if(x.body)el(d,'p',x.body)
  if(x.url)a(d,'관련 링크 ↗',x.url,'textlink')
- if(staff)admin(ctx,bar(d),'calendar',x)
+ const row=bar(d)
+ if(staff)btn(row,'수정',()=>editor(ctx,'calendar',x,types),'quiet')
+ if(staff||x.mine)btn(row,'삭제',async()=>{if(confirm(['month','year'].includes(x.repeat)?'반복되는 일정을 모두 삭제할까요?':'일정을 삭제할까요?')){await api('calendar',x.id,{action:'delete',updated:x.updated});go('#calendar')}},'quiet')
  }
  }
  draw()
 }
+async function calendarAdmin(ctx){
+ if(!ctx.staff)return
+ const types=await api('caltype'),root=ctx.p
+ admin(ctx,bar(root),'caltype')
+ for(const t of types.reverse()){
+ const row=bar(root);dot(row,t);el(row,'span',t.title);admin(ctx,row,'caltype',t)
+ }
+}
+window.yeounMember={api,calendar,calendarAdmin,upcoming,dot}
+
 function messageForm(ctx,root,k,post,reply,parent='',editing=false){
  const dear=k==='dear',id=post?.id||'',rid=reply?.id,full=!post||editing&&!reply
  const [v,save,clear]=draft(ctx.key+k+id+(rid||parent)+(editing?'edit':'new'),editing?{title:post.title,body:(reply||post).body,url:post.url}:{})
@@ -336,7 +430,7 @@ for(const page of document.querySelectorAll('section')){
  if(['notice','magazine'].includes(k))await issues(ctx,k,id)
  if(['feedback','dear'].includes(k))await discussions(ctx,k,id,target)
  if(['mine','inbox'].includes(k))await personal(ctx,k)
- if(k==='calendar'){a(bar(p),'← 마이페이지','#crew');await calendar(ctx,id)}
+
  }catch(e){if(k!=='home'){el(p,'p',e.message);if(id)a(p,'← 목록','#'+k)}}
  })
 }

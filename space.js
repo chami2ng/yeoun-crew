@@ -1,8 +1,8 @@
 (()=>{
 const portal=document.body.dataset.portal==='crew'
 const dash=document.querySelector('#dashboard'),endpoint='/api/crew'
-const cats=['자유게시판']
-let tab='내 정보',data,token=0,busy=false
+
+let data,token=0,busy=false
 function el(root,tag,text,cls){
  const node=document.createElement(tag)
  if(cls)node.className=cls
@@ -65,6 +65,8 @@ function loginForm(root,mode='login',notice=''){
  const confirm=field(f,'비밀번호 확인','confirm',128)
  confirm.type='password';confirm.autocomplete='new-password'
  }
+ const prefs=login?checks(f):null
+ if(login){id.value=savedLogin();prefs.id.onchange=()=>{if(!prefs.id.checked)remember('')}}
  const result=el(f,'p',notice,'result');result.setAttribute('role','status')
  const submit=el(f,'button',owner?'소유자 계정 저장':signup?'가입 신청하기':reset?'비밀번호 변경':'로그인','btn')
  submit.type='submit'
@@ -72,8 +74,9 @@ function loginForm(root,mode='login',notice=''){
  e.preventDefault();submit.disabled=true;result.textContent='확인하고 있어요…'
  const body=Object.fromEntries(new FormData(f))
  try{
- await auth({...body,action:mode})
- if(login){tab=location.hash.split('/')[0]==='#board'?'자유게시판':'내 정보';await refresh()}
+ await auth({...body,action:mode,keep:!!prefs?.keep.checked})
+ if(login)remember(prefs.id.checked?body.login.trim().toLowerCase():'')
+ if(login){await refresh()}
  else if(owner){sessionStorage.setItem('ownerCreated','1');location.hash='crew'}
  else loginForm(root,'login',signup?'신청이 접수됐어요. 승인 후 활동할 수 있어요.':'변경한 비밀번호로 로그인해 주세요.')
  }catch(err){result.textContent=err.message}finally{submit.disabled=false}
@@ -96,13 +99,57 @@ function apply(){
 }
 async function refresh(){
  const t=++token
- dash.textContent='불러오는 중…'
+ dash.classList.remove('notebook');document.querySelector('#crew')?.classList.remove('profilePage');dash.textContent='불러오는 중…'
  try{
- const r=await yeounFetch(portal?endpoint+'?view=portal':endpoint,{cache:'no-store'});if(!r.ok)throw Error()
+ const r=await yeounFetch(portal?endpoint+'?view=portal':location.hash.startsWith('#crew/admin')?endpoint+'?view=admin':endpoint+'?view=member',{cache:'no-store'});if(!r.ok)throw Error()
  const d=await r.json();if(t!==token)return
  data=d;render();window.updateBell?.()
  }catch{dash.textContent='정보를 불러오지 못했어요. ';button(dash,'다시 시도',refresh)}
 }
+const photos=new Map()
+function portrait(root,id,name){
+ const i=el(root,'img',null,'face')
+ i.alt='';i.src='yeoun.png'
+ if(id){
+ if(!photos.has(id))photos.set(id,yeounFetch(endpoint+'?view=avatar&id='+encodeURIComponent(id),{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error();return (await r.json()).src}).catch(()=>{photos.delete(id);return ''}))
+ photos.get(id).then(src=>{if(src&&i.isConnected){i.src=src;i.classList.add('custom')}})
+ }
+ return i
+}
+function byline(root,id,name,when){
+ const row=el(root,'div',null,'byline')
+ portrait(row,id,name);el(row,'span',name);if(when)el(row,'small',stamp(when))
+}
+function photoSettings(p){
+ const area=el(p,'div',null,'avatarEdit')
+ const f=el(area,'input');f.type='file';f.accept='image/*';f.hidden=true
+ const change=button(area,data.avatar?'사진 변경':'사진 올리기',()=>f.click())
+ const remove=button(area,'기본 이미지로',async()=>{
+ if(!confirm('프로필 사진을 지우고 기본 이미지로 바꿀까요?'))return
+ remove.disabled=true
+ try{await requestInfo({action:'avatar',src:''});await refresh()}catch(e){alert(e.message)}finally{remove.disabled=false}
+ })
+ remove.hidden=!data.avatar
+ const status=el(p,'output');status.setAttribute('aria-live','polite')
+ f.onchange=async()=>{
+ const file=f.files[0];if(!file)return
+ change.disabled=remove.disabled=true
+ status.textContent='사진을 저장하고 있어요.'
+ try{
+ if(file.size>25000000||!file.type.startsWith('image/')||file.type.includes('svg'))throw Error('25MB 이하의 사진을 선택해 주세요.')
+ const bitmap=await createImageBitmap(file).catch(()=>{throw Error('사진을 읽지 못했어요. JPG나 PNG로 다시 선택해 주세요.')})
+ const size=Math.min(bitmap.width,bitmap.height)
+ const c=document.createElement('canvas');c.width=c.height=320
+ const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,320,320)
+ ctx.drawImage(bitmap,(bitmap.width-size)/2,(bitmap.height-size)/2,size,size,0,0,320,320)
+ bitmap.close()
+ await requestInfo({action:'avatar',src:c.toDataURL('image/jpeg',.86)})
+ await refresh()
+ }catch(e){status.textContent=e.message}finally{change.disabled=remove.disabled=false;f.value=''}
+ }
+}
+
+
 function board(){
  const posts=data.posts.filter(p=>p.category==='자유게시판')
  const head=el(dash,'div',null,'boardhead')
@@ -111,6 +158,7 @@ function board(){
  button(tools,'새로고침',refresh)
  const write=button(tools,'＋ 글쓰기',()=>{editor.hidden=!editor.hidden;write.textContent=editor.hidden?'＋ 글쓰기':'접기';if(!editor.hidden)title.focus()})
  const editor=el(dash,'div',null,'editor');editor.hidden=true
+ byline(editor,data.avatar,data.account.name)
  const f=form(editor,'등록하기',v=>request({...v,category:'자유게시판',action:'write'}))
  const title=field(f,'제목','title',80);title.placeholder='제목을 입력해 주세요'
  const body=field(f,'내용','body',5000,'textarea');body.placeholder='크루원들과 나누고 싶은 이야기를 적어주세요.'
@@ -124,13 +172,14 @@ function board(){
  for(const p of posts){
   const box=el(dash,'details',null,'thread'),row=el(box,'summary')
   const left=el(row,'div')
-  el(left,'strong',p.title);el(left,'small',p.author+'　·　'+stamp(p.created))
+  el(left,'strong',p.title);byline(left,p.avatar,p.author,p.created)
   const count=el(row,'span','댓글 '+p.replies,'count')
   const inner=el(box,'div',null,'inside')
   el(inner,'p',p.body,'content')
   if(data.staff||p.mine)button(inner,'글 삭제',()=>{if(confirm('이 글과 달린 댓글을 함께 삭제할까요?'))request({action:'delete',id:p.id})})
   const area=el(inner,'div',null,'conversation')
   const list=el(area,'div'),reply=el(area,'form'),input=el(reply,'textarea')
+  const who=el(reply,'div');reply.prepend(who);byline(who,data.avatar,data.account.name)
   input.placeholder='댓글을 남겨주세요';input.setAttribute('aria-label',p.title+' 댓글');input.maxLength=1000;input.required=true
   const bottom=el(reply,'div',null,'boardhead'),meter=el(bottom,'small','0 / 1,000')
   const send=el(bottom,'button','댓글 등록','btn');send.type='submit'
@@ -173,7 +222,7 @@ function board(){
      const item=el(list,'div',null,'comment'+(m.parent?' nested':'')),meta=el(item,'div',null,'boardhead')
      if(!m.body){el(meta,'small','삭제된 댓글입니다.');return}
      if(m.id==cid)anchor=item
-     el(meta,'small',m.author+'　·　'+stamp(m.created))
+     byline(meta,m.avatar,m.author,m.created)
      if(m.mine||data.staff)button(meta,'삭제',()=>{if(confirm('이 댓글을 삭제할까요?'))change('deleteComment',m.id)})
      el(item,'p',m.body)
      const bar=react(item,m.id)
@@ -210,9 +259,19 @@ function render(){
  }
  if(data.login){loginForm(dash,'login',sessionStorage.getItem('ownerCreated')?'소유자 계정을 저장했어요. 여운 아이디로 로그인해 주세요.':'');sessionStorage.removeItem('ownerCreated');return}
  const a=data.account
+ const base=location.hash.split('/')[0]
+ if(data.member&&!portal){
+ const page=document.querySelector('#crew');page.classList.add('profilePage')
+ if(base==='#board'){
+ const links=el(dash,'div',null,'adminNav');jump(links,'← 마이페이지','#crew');el(links,'strong','자유게시판')
+ board();return
+ }
+ notebook().catch(e=>{el(dash,'p',e.message||'내용을 불러오지 못했어요.')})
+ return
+ }
  const line=el(dash,'div',null,'actions')
  el(line,'strong',(a?.name||'여운')+'　·　'+(data.leader?'크루장 겸 운영장':data.owner?'사이트 소유자':data.staff?'운영진':data.member?'크루원':'가입 안내'))
- button(line,'로그아웃',async()=>{try{await auth({action:'logout'});for(const key of Object.keys(sessionStorage))if(key.startsWith('yeoun:')||key.startsWith('board:'))sessionStorage.removeItem(key);location.reload()}catch(e){alert(e.message)}})
+ button(line,'로그아웃',logout)
  if(!data.member){
   if(a?.state==='pending'){el(dash,'h3','가입 승인을 기다리고 있어요.');button(dash,'승인 상태 확인',refresh);return}
   if(a)el(dash,'p',a.state==='rejected'?'신청이 반려됐어요. 활동명을 확인해 주세요.':'크루원 권한이 해제됐어요.')
@@ -222,30 +281,129 @@ function render(){
   el(dash,'h3','크루원 게시판','boardtitle')
   board();return
  }
- const nav=el(dash,'div',null,'switches'),tabs=['내 정보','내 레터',...cats]
- if(data.staff)tabs.push('회원 관리')
- if(!tabs.includes(tab))tab=tabs[0]
- for(const name of tabs){
- const b=button(nav,name,()=>{if(location.hash.split('/')[0]==='#board'&&name!=='자유게시판'){history.replaceState(null,'','#crew');document.querySelector('#crew h2').textContent='My Space';document.querySelector('#crew .top span').textContent='여운 크루 전용'}tab=name;render();navTop()})
- b.setAttribute('aria-pressed',String(name===tab))
+}
+function savedLogin(){try{return localStorage.getItem('yeoun:remember-id')||''}catch{return ''}}
+function remember(value){try{if(value)localStorage.setItem('yeoun:remember-id',value);else localStorage.removeItem('yeoun:remember-id')}catch{if(value)alert('브라우저에서 아이디 저장을 허용해 주세요.')}}
+function checks(root,keep=false){
+ const line=el(root,'div',null,'loginChoices')
+ function check(label,yes){
+ const l=el(line,'label'),i=el(l,'input');i.type='checkbox';i.checked=yes;el(l,'span',label);return i
  }
- if(tab==='자유게시판'){board();return}
- if(tab==='내 정보'){const tools=el(dash,'div',null,'actions');link(tools,'활동 캘린더','#calendar');link(tools,'내 합평','#mine')
- if(!a){el(dash,'p','내 활동명을 연결하면 나에게 온 편지를 모아볼 수 있어요.');apply()}
- else{
- el(dash,'h3',a.name+' · '+a.login)
- const f=form(dash,'소개 저장',v=>request({...v,action:'bio'})),i=field(f,'나만 보는 한 줄 소개 · 100자','bio',100);i.required=false;i.value=a.bio
+ return {id:check('아이디 기억하기',!!savedLogin()),keep:check('로그인 상태 유지',keep)}
+}
+async function logout(){
+ try{await auth({action:'logout'});for(const key of Object.keys(sessionStorage))if(key.startsWith('yeoun:')||key.startsWith('board:'))sessionStorage.removeItem(key);location.reload()}catch(e){alert(e.message)}
+}
+function jump(p,text,href,cls='shelfLink'){
+ const l=el(p,'a',text,cls);l.href=href;return l
+}
+function iconLink(p,title,url,kind){
+ const a=jump(p,'',url,'miniIcon');a.setAttribute('aria-label',title);a.title=title
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true')
+ const path=document.createElementNS(svg.namespaceURI,'path')
+ path.setAttribute('d',kind==='bell'?'M10 21q2 2 4 0M4 18h16c-5-6 1-14-8-15-9 1-3 9-8 15Z':'M3 7h4m5 0h9M3 17h9m5 0h4M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0')
+ svg.append(path);a.append(svg);return a
+}
+function settings(root,a){
+ const group=label=>{const d=el(root,'details');el(d,'summary',label);return d}
+ function edit(d,label,handler){
+ const f=el(d,'form'),out=el(f,'output'),save=el(f,'button',label,'btn')
+ save.type='submit'
+ f.onsubmit=async e=>{e.preventDefault();if(save.disabled)return;save.disabled=true;out.textContent=''
+ try{await handler(Object.fromEntries(new FormData(f)));out.textContent='저장했어요.';for(const i of f.querySelectorAll('[type=password]'))i.value=''}
+ catch(err){out.textContent=err.message}finally{save.disabled=false}}
+ return f
  }
- if(data.staff){const links=el(dash,'div',null,'actions');link(links,'시그널 보기 ↗','#signal');button(links,'승인 대기 '+data.applications.filter(x=>x.state==='pending').length+'건',()=>{tab='회원 관리';render()})}
- el(dash,'h3','내가 쓴 글')
- const mine=data.posts.filter(p=>p.mine)
- if(!mine.length)el(dash,'p','아직 작성한 글이 없어요.')
- mine.forEach(p=>button(el(dash,'div',null,'actions'),p.category+' · '+p.title,()=>{tab=p.category;render()}))
- }else if(tab==='내 레터'){
- el(dash,'h3','내게 온 공개 편지')
- if(!data.letters.length)el(dash,'p',a?'아직 도착한 편지가 없어요.':'내 정보에서 활동명을 먼저 연결해 주세요.')
- for(const m of data.letters){const card=el(dash,'div',null,'entry');el(card,'small',m.nickname+' · '+date(m.created));el(card,'p',m.body)}
- }else if(tab==='회원 관리'){
+ function row(f,label,name,type='text',value=''){
+ const i=field(f,label,name,type==='password'?128:24);i.type=type;i.value=value
+ if(type==='password')i.autocomplete=name==='current'?'current-password':'new-password'
+ else i.autocomplete='username'
+ f.insertBefore(i.parentElement,f.querySelector('output'))
+ }
+ const info=group('회원 정보 수정')
+ photoSettings(info)
+ const bio=edit(info,'소개 저장',async v=>{await requestInfo({action:'bio',bio:v.bio});a.bio=v.bio})
+ const bi=field(bio,'나만 보는 한 줄 소개 · 100자','bio',100);bi.value=a.bio;bi.required=false;bio.prepend(bi.parentElement)
+ const account=edit(info,'아이디 변경',async v=>{const result=await auth({...v,action:'account'});if(savedLogin()===a.login)remember(result.login);a.login=result.login;account.elements.login.value=a.login})
+ row(account,'로그인 아이디','login','text',a.login);row(account,'현재 비밀번호','current','password')
+ const pw=edit(group('비밀번호 변경'),'비밀번호 변경',v=>auth({...v,action:'password'}))
+ row(pw,'현재 비밀번호','current','password');row(pw,'새 비밀번호 · 10자 이상','password','password');row(pw,'새 비밀번호 확인','confirm','password')
+ const prefs=edit(group('로그인 설정'),'저장',async()=>{await auth({action:'preferences',keep:opts.keep.checked});a.keep=opts.keep.checked;remember(opts.id.checked?a.login:'')})
+ const opts=checks(prefs,a.keep);prefs.prepend(opts.id.closest('.loginChoices'))
+ button(root,'로그아웃',logout).className='signOut'
+}
+async function requestInfo(payload){
+ const r=await yeounFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+ const v=await r.json();if(!r.ok)throw Error(v.error||'다시 시도해 주세요.')
+}
+function myActivity(root,active){
+ const list=[['posts','내가 작성한 게시글'],['comments','내가 남긴 댓글'],['requests','내가 요청한 합평'],['reviews','내가 작성한 합평'],['answers','내가 남긴 창작 상담 답변'],['letters','내게 온 레터']]
+ const areas={}
+ for(const [key,title] of list){
+ const d=el(root,'details');el(d,'summary',title);d.open=key===active
+ areas[key]=el(d,'div',null,'activityList')
+ }
+ for(const p of data.posts.filter(x=>x.mine))jump(areas.posts,p.title,'#board/'+p.id)
+ for(const x of data.letters){const row=el(areas.letters,'div');el(row,'small',x.nickname+' · '+date(x.created));el(row,'p',x.body)}
+ return window.yeounMember.api('mine').then(v=>{
+ for(const [key,items,route] of [['comments',v.comments,'board'],['requests',v.posts,'feedback'],['reviews',v.replies,'feedback'],['answers',v.answers,'dear']]){
+ for(const x of items){const l=jump(areas[key],x.title,'#'+route+'/'+x.id+(x.response?'/'+x.response:''));if(x.body)el(l,'small',x.body)}
+ }
+ for(const p of Object.values(areas))if(!p.childElementCount)el(p,'small','아직 내역이 없어요.')
+ })
+}
+async function notebook(){
+ const [base,section,part]=location.hash.slice(1).split('/')
+ const mode=base==='calendar'?'schedule':section||'home'
+ const {account:a,staff}=data
+ const hub=window.yeounMember
+ if(mode==='admin'){
+ if(!staff){el(dash,'p','운영진만 접근할 수 있어요.');jump(dash,'마이페이지로','#crew');return}
+ const menu=el(dash,'div',null,'adminNav')
+ jump(menu,'← 마이페이지','#crew');jump(menu,'회원 관리','#crew/admin');jump(menu,'일정 카테고리','#crew/admin/categories')
+ if(part==='categories'){
+ const p=el(dash,'div',null,'hub')
+ await hub.calendarAdmin({p,staff,key:(await hub.api('meta')).key});return
+ }
+ for(const [name,url] of [['시그널','#signal'],['공지','#notice'],['매거진','#magazine'],['연혁','#info'],['아카이브','#archive'],['상담소','#dear']])jump(menu,name,url)
+ manage();return
+ }
+ dash.classList.add('notebook')
+ const mast=el(dash,'div',null,'myMast')
+ el(mast,'small','YEOUN / MY PAGE')
+ const bell=iconLink(mast,'알림함','#inbox','bell');iconLink(mast,'설정','#crew/settings','settings')
+ const hero=el(dash,'div',null,'myIdentity')
+ const avatar=portrait(hero,data.avatar,a.name);avatar.alt=a.name+' 프로필'
+ el(hero,'strong',a.name);el(hero,'small','YEOUN MEMBER');el(hero,'em','Leave an afterglow.')
+ const tabs=el(dash,'div',null,'myTabs')
+ for(const [id,title,url] of [['home','홈','#crew'],['activity','내 활동','#crew/activity'],['schedule','일정','#calendar'],['settings','설정','#crew/settings']]){
+ const l=jump(tabs,title,url,'myTab');if(mode===id)l.setAttribute('aria-current','page')
+ }
+ const body=el(dash,'div',null,'myPanel')
+ if(staff)jump(dash,'관리자 페이지 ↗','#crew/admin','staffLink')
+ const meta=hub.api('meta').then(m=>{if(m.unread)el(bell,'small',m.unread);return m}).catch(()=>null)
+ if(mode==='settings')settings(body,a)
+ else if(mode==='activity')await myActivity(body,part)
+ else if(mode==='schedule'){
+ body.classList.add('hub');const m=await meta;if(!m?.member)throw Error('다시 로그인해 주세요.')
+ await hub.calendar({...m,p:body},section,part)
+ }else{
+ const title=el(body,'div',null,'upcomingTitle');el(title,'strong','다가오는 일정');jump(title,'전체 보기 ↗','#calendar','moreDates')
+ const upcoming=el(body,'div',null,'myUpcoming')
+ for(const [text,url] of [['내가 작성한 글','#crew/activity/posts'],['내가 남긴 댓글','#crew/activity/comments'],['나의 합평 내역','#mine']])jump(body,text,url)
+ const [events,types]=await Promise.all([hub.api('calendar'),hub.api('caltype')])
+ for(const item of hub.upcoming(events)){
+ const l=jump(upcoming,'','#calendar/'+item.id+'/'+item.when,'upcomingItem')
+ hub.dot(l,types.find(t=>t.id===item.type));el(l,'small',item.when.slice(5).replace('-','.'));el(l,'span',item.title);el(l,'small',item.allDay?'종일':item.time)
+ }
+ if(!upcoming.childElementCount)el(upcoming,'small','예정된 일정이 없어요.')
+ }
+
+}
+
+
+function manage(){
  el(dash,'p','밴드에서 채티명과 가입 아이디를 대조한 뒤 승인해 주세요. 운영진은 가입 신청 정보와 비공개 시그널, 연락처를 볼 수 있어요.')
  button(dash,'새로고침',refresh)
  if(!data.applications.length)el(dash,'p','신청 내역이 없어요.')
@@ -263,7 +421,6 @@ function render(){
  if(person.state==='approved'){change('권한 회수','revoke');if(data.owner)change('운영진 지정','promote')}
  if(person.state==='staff'&&data.owner)change('운영진 해제','demote')
  }
- }
 }
 function navTop(){document.querySelector('main').scrollTop=0}
 function article(root,p){
@@ -271,5 +428,5 @@ function article(root,p){
  el(card,'small',p.author+' · '+date(p.created));el(card,'h3',p.title);el(card,'p',p.body);return card
 }
 if(portal)refresh()
-else document.querySelector('#crew').addEventListener('show',()=>{tab=location.hash.split('/')[0]==='#board'?'자유게시판':'내 정보';refresh()})
+else document.querySelector('#crew').addEventListener('show',()=>{refresh()})
 })()
