@@ -388,6 +388,7 @@ function settings(root,a){
  }
  const required=el(news,'small','공식 공지는 항상 받아요.')
  news.insertBefore(required,news.querySelector('output'))
+ if(window.crewPush)window.crewPush(group('휴대폰 푸시 알림'),a.keep)
  button(root,'로그아웃',logout).className='signOut'
 }
 async function requestInfo(payload){
