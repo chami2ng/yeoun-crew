@@ -340,6 +340,9 @@ async function requestInfo(payload){
 function myActivity(root,active){
  const list=[['posts','내가 작성한 게시글'],['comments','내가 남긴 댓글'],['requests','내가 요청한 합평'],['reviews','내가 작성한 합평'],['answers','내가 남긴 창작 상담 답변'],['letters','내게 온 레터']]
  const areas={}
+ const blog=el(root,'details');el(blog,'summary','블로그');blog.open=active==='blog'
+ const links=el(blog,'div',null,'activityList')
+ for(const [key,title] of Object.entries({mine:'내가 발행한 포스팅',private:'비공개 포스팅',draft:'임시저장한 글',later:'예약 발행한 글',replies:'내 블로그 댓글',saved:'스크랩한 글',following:'구독 중인 작성자',series:'내 시리즈'}))jump(links,title,'#blog/'+key)
  for(const [key,title] of list){
  const d=el(root,'details');el(d,'summary',title);d.open=key===active
  areas[key]=el(d,'div',null,'activityList')
@@ -366,7 +369,7 @@ async function notebook(){
  const p=el(dash,'div',null,'hub')
  await hub.calendarAdmin({p,staff,key:(await hub.api('meta')).key});return
  }
- for(const [name,url] of [['시그널','#signal'],['공지','#notice'],['매거진','#magazine'],['연혁','#info'],['아카이브','#archive'],['상담소','#dear']])jump(menu,name,url)
+ for(const [name,url] of [['BLOG 관리','#blog/manage'],['시그널','#signal'],['공지','#notice'],['매거진','#magazine'],['연혁','#info'],['아카이브','#archive'],['상담소','#dear']])jump(menu,name,url)
  manage();return
  }
  dash.classList.add('notebook')
@@ -430,3 +433,4 @@ function article(root,p){
 if(portal)refresh()
 else document.querySelector('#crew').addEventListener('show',()=>{refresh()})
 })()
+
