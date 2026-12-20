@@ -44,9 +44,9 @@ body :is(#dashboard,#blog,#feedback,#dear) form.replyForm textarea{flex:1;min-wi
 body :is(#dashboard,#blog,#feedback,#dear) form.replyForm button{border:none;border-radius:0;box-shadow:none;color:#394763;background:none;padding:5px 2px;margin:0;font:600 13px var(--reader);min-height:32px}
 @media(max-width:760px){
  body main :is(#feedback,#dear,#notice,#inbox,#blog,#crew.profilePage):not([hidden]){width:100%;max-width:100%;padding-inline:16px;box-sizing:border-box}
- body main section:not(#home):not([hidden]):has(.thread[open] .replyForm,.breplies .replyForm,.hubBody .replyForm){padding-bottom:calc(190px + var(--keyboard,0px) + env(safe-area-inset-bottom));transform:none;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
+ body main section:not(#home):not([hidden]):has(.boardDetail .replyForm,.breplies .replyForm,.hubBody .replyForm){padding-bottom:calc(190px + var(--keyboard,0px) + env(safe-area-inset-bottom));transform:none;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
  body :is(#dashboard,#blog,#feedback,#dear) form.replyForm{position:fixed;z-index:800;inset:auto 0 var(--keyboard,0px);margin:0;max-width:none;padding:9px 14px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #27334d09}
- body main:has(section:not([hidden]) :is(.thread[open],.breplies,.hubBody) .replyForm){scroll-padding-bottom:calc(160px + var(--keyboard,0px))}
+ body main:has(section:not([hidden]) :is(.boardDetail,.breplies,.hubBody) .replyForm){scroll-padding-bottom:calc(160px + var(--keyboard,0px))}
 }
 
 #dashboard .heroLink{display:flex;flex-direction:column;align-items:center;overflow-wrap:anywhere;max-width:100%;color:inherit}
@@ -60,3 +60,16 @@ body #blog .bpage .bbanner, body #blog .bpage .bbanner h2{font-family:YeounKR,Ar
 body #blog .bpage h3:not(.prose *),body #blog .bpage .reactions button,body #blog .bpage .br button,body #blog .bpage form button,body #dashboard :is(.thread .btn,.editor .btn,.moods button),body #dashboard .myPanel :is(label,input,summary,button){font-family:var(--reader)}
 body #blog .bpage form.replyForm button{font-size:13px}
 body #dashboard .talk .crewPerson{display:inline}
+
+#dashboard .boardLine{position:relative;padding:17px 2px}
+#dashboard .boardTitle{display:flex;justify-content:space-between;gap:10px;font:600 16px/1.5 var(--reader);color:#242832}
+#dashboard .boardTitle::after{content:'';position:absolute;inset:0}
+#dashboard .boardTitle small{flex:none;font:12px/2 var(--reader)}
+#dashboard .boardLine .crewPerson{position:relative;z-index:1}
+#dashboard .boardBack{display:inline-block;color:#505a69;font:14px var(--reader);padding:8px 0}
+#dashboard .boardDetail{max-width:720px;width:100%;margin:auto;border:0}
+#dashboard .boardDetail h3{margin:16px 0;font:600 21px/1.4 var(--reader)}
+#dashboard .boardDetail .boardText{margin:20px 0}
+#dashboard .replyForm output{width:100%;margin:0;font:13px/1.4 var(--reader)}
+#dashboard .replyForm output:empty{display:none}
+#dashboard .boardDetail .replyForm button[type=submit]{min-height:40px;touch-action:manipulation}

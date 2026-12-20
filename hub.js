@@ -410,7 +410,7 @@ function messageForm(ctx,root,k,post,reply,parent='',editing=false){
  }
  if(full)field(f,'제목',v,'title')
  const input=field(f,full?(dear?'창작 고민':'작품에 대한 고민'):dear?'여운의 답장':parent?'대댓글':'익명 합평',v,'body','area')
- if(full)field(f,dear?'작품 링크 (선택)':'본인의 작품 링크',v,'url','url')
+ if(full)field(f,'작품 링크 (선택)',v,'url','url')
  if(full&&dear)el(f,'p','모든 고민은 익명으로 접수되며, 등록 즉시 공개됩니다. 여운 크루원들이 자율적으로 답변하는 공간으로, 모든 고민에 대한 답변을 보장하지는 않습니다.\n미공개 작품의 핵심 설정이나 개인정보 등 공개를 원하지 않는 내용은 적지 말아 주세요.','note')
  const row=bar(f)
  btn(row,editing?'수정 저장':full?(dear?'여운에게 편지 보내기':'합평 요청하기'):dear?'답장 등록':parent?'답글 등록':'합평 등록',async()=>{
@@ -441,7 +441,7 @@ async function discussions(ctx,k,id,target){
  }
  if(!id){
  if(dear){el(p,'p','쓰다가 막힌 당신에게.','lead');el(p,'p','혼자서는 풀리지 않는 이야기가 있다면 여운에게 들려주세요.')}
- else el(p,'p','합평받고 싶은 자신의 글 링크와 작품에 대한 고민을 함께 남겨 주세요. 모든 합평은 익명으로 진행됩니다.\n작품 링크를 열면 외부 플랫폼의 작가명이 보일 수 있어요.','note')
+ else el(p,'p','합평받고 싶은 글이나 창작 고민을 남겨 주세요. 작품 링크는 선택 사항이에요. 모든 합평은 익명으로 진행됩니다.\n작품 링크를 열면 외부 플랫폼의 작가명이 보일 수 있어요.','note')
  const controls=bar(p),area=el(p,'div')
  btn(controls,dear?'고민 남기기':'합평 요청',()=>{if(area.firstChild)area.replaceChildren();else messageForm(ctx,area,k)})
  for(const t of await api(k)){

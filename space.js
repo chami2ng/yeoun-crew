@@ -66,7 +66,11 @@ async function request(body){
  const r=await yeounFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
  const v=await r.json()
  if(!r.ok)throw Error(v.error||'다시 시도해 주세요.')
- if(body.action==='write')sessionStorage.removeItem('board:'+data.account.login)
+ if(body.action==='write'){
+   sessionStorage.removeItem('board:'+data.account.login)
+   if(v.id){location.hash='board/'+v.id;return}
+ }
+ if(body.action==='delete'&&location.hash.startsWith('#board/')){location.replace('#board');return}
  await refresh()
  }catch(e){alert(e.message)}finally{busy=false}
 }
@@ -134,6 +138,7 @@ function apply(){
  if(!data.owner)el(f,'p','채티명과 아이디를 운영진이 확인해요.','muted')
 }
 async function refresh(){
+ stopComments()
  const t=++token
  dash.classList.remove('notebook');document.querySelector('#crew')?.classList.remove('profilePage');dash.textContent='불러오는 중…'
  try{
@@ -188,8 +193,14 @@ function photoSettings(p){
 }
 
 
+let stopComments=()=>{}
+window.addEventListener('hashchange',()=>stopComments())
 function board(){
+ stopComments()
+ const [,pid,cid]=location.hash.split('/')
+ const key='board:'+data.account.login
  const posts=data.posts.filter(p=>p.category==='자유게시판')
+ if(!pid){
  const head=el(dash,'div',null,'boardhead')
  el(head,'strong','전체 글 '+posts.length)
  const tools=el(head,'div',null,'actions')
@@ -200,18 +211,25 @@ function board(){
  const f=form(editor,'등록하기',v=>request({...v,category:'자유게시판',action:'write'}))
  const title=field(f,'제목','title',80);title.placeholder='제목을 입력해 주세요'
  const body=field(f,'내용','body',5000,'textarea');body.placeholder='크루원들과 나누고 싶은 이야기를 적어주세요.'
- const key='board:'+data.account.login
  const saved=JSON.parse(sessionStorage.getItem(key)||'{}')
  title.value=saved.title||'';body.value=saved.body||''
  f.oninput=()=>sessionStorage.setItem(key,JSON.stringify({title:title.value,body:body.value}))
- const [,pid,cid]=location.hash.split('/')
- if(pid&&!posts.some(p=>p.id==pid))el(dash,'p','삭제되었거나 열람할 수 없는 글이에요.')
  if(!posts.length)el(dash,'p','아직 올라온 글이 없어요. 첫 이야기를 남겨주세요.','empty')
  for(const p of posts){
-  const box=el(dash,'details',null,'thread'),row=el(box,'summary')
-  const left=el(row,'div')
-  el(left,'strong',p.title);byline(left,p.avatar,p.author,p.created,p.profile)
-  const count=el(row,'span','댓글 '+p.replies,'count')
+  const line=el(dash,'article',null,'thread boardLine')
+  const link=jump(line,p.title,'#board/'+p.id,'boardTitle')
+  el(link,'small','댓글 '+p.replies,'count')
+  byline(line,p.avatar,p.author,p.created,p.profile)
+ }
+ return
+ }
+ jump(dash,'← 목록','#board','boardBack')
+ const p=posts.find(x=>x.id===Number(pid))
+ if(!p){el(dash,'p','삭제되었거나 열람할 수 없는 글이에요.');return}
+ const box=el(dash,'article',null,'thread boardDetail')
+ el(box,'h3',p.title)
+ byline(box,p.avatar,p.author,p.created,p.profile)
+ const count=el(box,'small','댓글 '+p.replies,'count')
   const inner=el(box,'div',null,'inside')
   const bodyText=el(inner,'div',null,'boardText')
   for(const paragraph of p.body.split(/\n[ \t]*\n+/))el(bodyText,'p',paragraph,'content')
@@ -222,26 +240,31 @@ function board(){
   input.placeholder='댓글을 남겨주세요';input.setAttribute('aria-label',p.title+' 댓글');input.maxLength=1000;input.required=true
   const bottom=el(reply,'div',null,'boardhead'),meter=el(bottom,'small','0 / 1,000')
   const send=el(bottom,'button','댓글 등록','btn');send.type='submit'
-  const status=el(area,'output');status.setAttribute('aria-live','polite')
+  const status=el(reply,'output');status.setAttribute('aria-live','polite')
   input.oninput=()=>{meter.textContent=input.value.length+' / 1,000'}
-  let seq=0,parent=0,jump=pid==p.id
+  let seq=0,parent=0,last='',pending=false,first=true
   const draft=key+':'+p.id
   const target=el(reply,'div',null,'actions');reply.prepend(target);target.classList.add('replyTarget')
-  function choose(m){
+  function choose(m,focus=true){
    parent=m?.id||0;sessionStorage.setItem(draft+':reply',String(parent));target.replaceChildren()
    if(m){el(target,'small',m.author+'님에게 답글');button(target,'취소',()=>choose())}
    send.textContent=parent?'답글 등록':'댓글 등록'
-   input.focus()
+   if(focus)input.focus()
   }
   input.value=sessionStorage.getItem(draft)||'';input.oninput()
   input.addEventListener('input',()=>sessionStorage.setItem(draft,input.value))
-  async function load(){
+  async function load(focusId=0,quiet=false){
    const n=++seq
+   pending=true
    try{
     const r=await yeounFetch(endpoint+'?view=comments&post='+p.id,{cache:'no-store'})
-    if(!r.ok)throw Error()
+    if(!r.ok)throw Error('댓글을 불러오지 못했어요. 다시 로그인해 주세요.')
     const {items,moods}=await r.json()
-    if(n!==seq)return
+    if(n!==seq||!box.isConnected)return
+    const signature=JSON.stringify([items,moods])
+    if(quiet&&(last===signature||document.querySelector('.moodPicker')))return
+    const wanted=focusId||(first?Number(cid):0)
+    last=signature;first=false
     closePicker();list.replaceChildren()
     count.textContent='댓글 '+items.filter(m=>m.body).length
     function react(root,cid){
@@ -260,13 +283,13 @@ function board(){
      return bar
     }
     const restored=items.find(m=>m.body&&m.id==sessionStorage.getItem(draft+':reply'))
-    if(restored&&!parent&&input.value)choose(restored)
+    if(restored&&!parent&&input.value)choose(restored,false)
     react(list,null)
     let anchor
     function draw(m){
      const item=el(list,'div',null,'comment'+(m.parent?' nested':'')),meta=el(item,'div',null,'boardhead')
      if(!m.body){el(meta,'small','삭제된 댓글입니다.');return}
-     if(m.id==cid)anchor=item
+     if(m.id===wanted)anchor=item
      item.classList.add('talk')
      const person=byline(meta,m.avatar,m.author,null,m.profile)
      item.append(person);meta.remove()
@@ -277,29 +300,40 @@ function board(){
      if(m.mine||data.staff)button(tools,'삭제',()=>{if(confirm('이 댓글을 삭제할까요?'))change('deleteComment',m.id)})
     }
     for(const m of items.filter(m=>!m.parent)){draw(m);items.filter(x=>x.parent===m.id).forEach(draw)}
-    if(jump){jump=false;if(cid&&!anchor)status.textContent='삭제된 댓글이에요.';(anchor||box).scrollIntoView({block:'center'})}
-   }catch{status.textContent='댓글을 불러오지 못했어요. 다시 로그인해 주세요.'}
+    if(wanted&&!anchor)status.textContent='댓글을 찾을 수 없어요.'
+    if(anchor)requestAnimationFrame(()=>anchor.scrollIntoView({block:'center'}))
+   }catch{
+    if(!quiet&&n===seq)status.textContent=focusId?'등록됐지만 목록을 불러오지 못했어요. 다시 열어 주세요.':'댓글을 불러오지 못했어요. 다시 열어 주세요.'
+   }finally{if(n===seq)pending=false}
   }
   async function change(action,id,extra={}){
    if(send.disabled)return
-   send.disabled=true;input.readOnly=true;status.textContent=''
+   send.disabled=true;input.readOnly=true;status.textContent=action==='comment'?'등록 중…':''
    try{
     const r=await yeounFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,parent,...extra,body:input.value})})
     const v=await r.json()
     if(!r.ok||!v.ok)throw Error(v.error||'다시 시도해 주세요.')
-    if(action==='comment'){input.value='';sessionStorage.removeItem(draft);choose();input.oninput();status.textContent='댓글을 등록했어요.'}
+    if(action==='comment'){
+     input.value='';sessionStorage.removeItem(draft);choose(null,false);input.blur();input.style.height='40px';input.oninput()
+     status.textContent='댓글을 등록했어요.'
+     setTimeout(()=>{if(status.textContent==='댓글을 등록했어요.')status.textContent=''},2200)
+    }
     else if(action==='deleteComment')status.textContent='댓글을 삭제했어요.'
-    await load()
-   }catch(e){status.textContent=e.message}finally{send.disabled=false;input.readOnly=false}
+    await load(v.commentId)
+   }catch(e){status.textContent=e instanceof TypeError||e instanceof SyntaxError?'연결을 확인한 뒤 다시 시도해 주세요.':e.message}finally{send.disabled=false;input.readOnly=false}
   }
-  reply.onsubmit=e=>{e.preventDefault();if(input.value.trim())change('comment',p.id);else input.focus()}
-  if(jump)box.open=true
-  box.ontoggle=()=>{if(box.open){
-    {for(const other of dash.querySelectorAll('.thread[open]'))if(other!==box)other.open=false
-    window.crewDock(reply,box)}
-    load()
-  }}
- }
+  reply.onsubmit=e=>{
+   e.preventDefault()
+   if(input.value.trim())change('comment',p.id)
+   else{status.textContent='댓글 내용을 입력해 주세요.';input.focus()}
+  }
+  send.addEventListener('pointerdown',e=>{if(document.activeElement===input)e.preventDefault()})
+  window.crewDock(reply,box)
+  load()
+  const update=()=>{if(!document.hidden&&!pending&&!send.disabled&&box.isConnected)load(0,true)}
+  const timer=setInterval(update,15000)
+  document.addEventListener('visibilitychange',update)
+  stopComments=()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update);stopComments=()=>{}}
 }
 function stamp(t){return new Date(t).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 
@@ -528,9 +562,6 @@ function article(root,p){
  const card=el(root,'div',null,'entry')
  el(card,'small',p.author+' · '+date(p.created));el(card,'h3',p.title);el(card,'p',p.body);return card
 }
-if(portal)refresh()
+if(portal){window.addEventListener('hashchange',refresh);refresh()}
 else document.querySelector('#crew').addEventListener('show',()=>{refresh()})
 })()
-
-
-
