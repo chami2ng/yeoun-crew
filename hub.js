@@ -400,6 +400,7 @@ async function joinAdmin(host){
 }
 window.yeounMember={joinAdmin,api,calendar,calendarAdmin,upcoming,dot}
 
+const anonymousName=(n=1,dear=false)=>'여우닝 '+num(Number(n)+Number(dear))
 function messageForm(ctx,root,k,post,reply,parent='',editing=false){
  const dear=k==='dear',id=post?.id||'',rid=reply?.id,full=!post||editing&&!reply
  const [v,save,clear]=draft(ctx.key+k+id+(rid||parent)+(editing?'edit':'new'),editing?{title:post.title,body:(reply||post).body,url:post.url}:{})
@@ -422,7 +423,7 @@ function messageForm(ctx,root,k,post,reply,parent='',editing=false){
  const to=el(f,'div',null,'replyTarget')
  if(parent){
  const person=post.replies.find(v=>v.id===parent)
- el(to,'span','익명 '+num(person.num)+'님에게 답글')
+ el(to,'span',anonymousName(person.num,dear)+'님에게 답글')
  btn(to,'취소',()=>{f.remove();messageForm(ctx,root,k,post)},'quiet')
  }
  const face=el(f,'span',null,'anonFace composeFace')
@@ -446,7 +447,7 @@ async function discussions(ctx,k,id,target){
  btn(controls,dear?'고민 남기기':'합평 요청',()=>{if(area.firstChild)area.replaceChildren();else messageForm(ctx,area,k)})
  for(const t of await api(k)){
  const line=a(p,(t.hidden?'[숨김] ':'')+t.title,'#'+k+'/'+t.id,'entryLink')
- el(line,'small',(t.topic||'익명 01')+' · '+stamp(t.created)+' · '+(dear?'답장 ':'합평 ')+t.n)
+ el(line,'small',(t.topic||anonymousName())+' · '+stamp(t.created)+' · '+(dear?'답장 ':'합평 ')+t.n)
  }
  return
  }
@@ -462,7 +463,7 @@ async function discussions(ctx,k,id,target){
  if(staff&&dear)btn(buttons,obj.hidden?'다시 공개':'숨김',async()=>{await api(k,id,{action:'hide',rid:r?.id});routeShow()},'quiet')
  if(staff||obj.mine)btn(buttons,'삭제',async()=>{if(confirm('삭제할까요?')){await api(k,id,{action:'delete',rid:r?.id});go(r?path:'#'+k)}},'quiet')
  }
- el(root,'small',(t.hidden?'숨김 · ':'')+(dear?t.topic+' · 익명':'익명 01')+' · '+stamp(t.created))
+ el(root,'small',(t.hidden?'숨김 · ':'')+(dear?t.topic+' · ':'')+anonymousName()+' · '+stamp(t.created))
  el(root,'h3',t.title);el(root,'p',t.body);if(t.url)a(root,'작품 보기 ↗',t.url,'textlink')
  actions(root)
  let anchor
@@ -470,7 +471,7 @@ async function discussions(ctx,k,id,target){
  const item=el(p,'div',null,'answer'+(r.parent?' nested':''))
  if(!r.body){el(item,'small','삭제된 합평입니다.');return}
  if(r.id===target)anchor=item
- item.classList.add('talk');el(item,'span',null,'anonFace');el(item,'strong',(r.hidden?'숨김 · ':'')+(dear?'여운의 답장 ':'익명 ')+num(r.num))
+ item.classList.add('talk');el(item,'span',null,'anonFace');el(item,'strong',(r.hidden?'숨김 · ':'')+anonymousName(r.num,dear))
  el(item,'p',r.body);actions(item,r)
  }
  for(const r of t.replies.filter(x=>!x.parent)){draw(r);t.replies.filter(x=>x.parent===r.id).forEach(draw)}
