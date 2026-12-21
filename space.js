@@ -522,8 +522,8 @@ async function notebook(){
  }else{
  const title=el(body,'div',null,'upcomingTitle');el(title,'strong','다가오는 일정');jump(title,'전체 보기 ↗','#calendar','moreDates')
  const upcoming=el(body,'div',null,'myUpcoming')
- const village=jump(body,'여우닝 마을','https://yeoun-studio.g7mk4qk5rh.chatgpt.site/?village=1#crew')
- village.rel='noopener noreferrer';village.target='_blank'
+ const village=jump(body,'여우닝 마을','./village.html?from=studio')
+ village.target='_self'
  for(const [text,url] of [['내가 작성한 글','#crew/activity/posts'],['내가 남긴 댓글','#crew/activity/comments'],['나의 합평 내역','#mine']])jump(body,text,url)
  const [events,types]=await Promise.all([hub.api('calendar'),hub.api('caltype')])
  for(const item of hub.upcoming(events)){

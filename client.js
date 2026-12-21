@@ -45,7 +45,7 @@ const pagesSession=(()=>{
 const yeounFetch=async(path,options={})=>{
  const local=new URL(path,location.origin)
  const service=local.pathname.split('/')[2]
- if(local.origin!==location.origin||!['hub','auth','messages','crew'].includes(service))throw Error('잘못된 요청이에요.')
+ if(local.origin!==location.origin||!['hub','auth','messages','crew','village'].includes(service))throw Error('잘못된 요청이에요.')
  const api=new URL('https://yeoun-studio.g7mk4qk5rh.chatgpt.site/api/pages')
  api.search=local.search
  api.searchParams.set('service',service)
