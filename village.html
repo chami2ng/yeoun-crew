@@ -437,7 +437,589 @@ body:where(:not(:has(#game.home))) dialog{background:#f9edd6;border:3px solid #7
  #game.title .line .secondary{padding-inline:10px;font-size:14px}
  #game.title .start{width:100%}
 }
+
+dialog:has(.market){width:min(690px,94vw);max-width:96vw;max-height:94dvh;overflow:auto;padding:14px 19px;background:#fff7e4;touch-action:pan-y}
+dialog:has(.market) h2{margin:2px auto 12px;font-size:20px}
+.market{display:grid;gap:10px;font-size:14px;text-align:center;line-height:1.45;touch-action:pan-y}
+.market :is(button,select,input),#cashBar{font-size:14px;padding:5px 10px;min-height:35px;box-shadow:0 2px #b58867;border:1.5px solid #ae8368;border-radius:11px}
+.market button.on,.market .today{background:#ffceaf;border-color:#98594b}
+.market img,.market canvas,#cashBar img{width:25px;height:25px;image-rendering:pixelated;vertical-align:middle}
+.market textarea{background:#fffdf5;border:1px solid #b98d72;font:16px monospace;color:#644;width:100%;user-select:text;touch-action:pan-y}
+.stockTools,.quest,.order,.brew{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.market input{font-size:16px;width:105px;user-select:text}
+.market #letter{width:95%}
+.market #units{width:67px}
+.shelf{display:grid;grid-template-columns:1.7fr 1fr;gap:10px}
+#goods{display:grid;align-content:start;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:7px;padding:4px;max-height:min(48dvh,335px);overflow:auto;touch-action:pan-y}
+#goods button{display:flex;flex-direction:column;gap:1px;padding:4px;font-size:12px;white-space:normal}
+#goods img{width:36px;height:36px}
+#details,.parcel,.order,.brew,.quest{border-radius:15px;padding:9px;background:#f5e6ce}
+#details{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#details canvas,#details img{width:min(96px,21dvh);height:auto}
+.stamps{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.stamps div{font-size:12px;padding:6px 1px;border:1px dashed #ae8368;border-radius:11px;background:#fffdf1}
+.stamps img{display:block;margin:4px auto}
+.quest{justify-content:space-between;padding:5px 12px}.quest progress{accent-color:#8caa72;flex:1;max-width:50%}
+.parcel.p1{background:#d6eaec}.parcel.p2{background:#dce8c5}
+.pop{animation:unwrap .65s}.pop img,.order canvas,.order img{width:66px;height:66px}
+@keyframes unwrap{0%{transform:scale(.3) rotate(-8deg)}70%{transform:scale(1.06)}}
+#prompt{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+#cashBar{display:flex;align-items:center;gap:2px;min-width:0}
+@media(max-height:450px){.market{gap:6px}.market .order p{margin:2px}#cashBar img{width:17px;height:17px}.market :is(button,select){font-size:13px}.order{padding:1px}.order canvas,.order img{width:48px;height:48px}}
+@media(max-width:670px){#cashBar img{display:none}.shelf{grid-template-columns:1fr 1fr}.stamps{grid-template-columns:repeat(4,1fr)}}
 </style><body><script>window.crewGame="pages"</script><script src="client.js?v=ride13"></script><main id="game"><div class="loading">✦　여우닝이 오는 중　✦</div></main><dialog></dialog><script>
+const marketNames='딸기 사과 우유 식빵 쿠키 당근 케이크 비누 공 깃털막대 침대 샌드위치 샴푸 입욕제 기본낚싯대 미끼 소풍상자'.split(' ')
+function nameItems(start,list){list.split(' ').forEach((x,i)=>marketNames[start+i]=x)}
+nameItems(20,'붕어 잉어 피라미 미꾸라지 금붕어 비단잉어 송어 블루길 황금잉어 달빛물고기 분홍빛물고기 별빛물고기 데이지 민들레 제비꽃 클로버 작은장미 벚꽃잎 버섯 도토리 솔방울 야생열매 허브 조약돌 네잎클로버 별빛꽃 달빛버섯')
+nameItems(50,'체리리본 밤톨모자 동글안경 꽃핀 구름목도리 줄무늬티 봄원피스 카페앞치마 산책가방 별밤예복 출석왕관')
+const recipes=[
+ ['아메리카노','컵 물 에스프레소'],['카페라테','컵 에스프레소 우유'],['딸기우유','컵 딸기청 우유'],['초코우유','컵 초코 우유'],['레모네이드','컵 레몬청 탄산수'],['복숭아 아이스티','컵 홍차 복숭아청'],['딸기 케이크','접시 시트 크림 딸기'],['쿠키','접시 쿠키 초코'],['샌드위치','접시 식빵 채소 식빵']]
+const marketDefault={pay:100,bonus:10,maxPay:200,orders:10,interval:12,softLimit:6,respawn:120,rare:7,
+ buy:{0:10,1:15,2:25,3:20,4:30,5:15,6:50,7:30,8:100,9:150,11:40,12:50,13:80,14:100,15:5,16:60,50:120,51:240,52:180,53:150,54:200,55:400,56:550,57:450,58:300,59:1200},
+ sell:Object.fromEntries([18,25,15,22,35,60,48,42,150,220,120,300,8,7,10,6,25,8,18,13,15,22,17,5,65,85,95].map((p,i)=>[20+i,p])),
+ weights:[18,16,17,14,9,6,7,7,2,1,2,1],stamps:[100,5,150,3,200,2,350],bonusItem:60,event:0,
+ jobs:{feed:50,bath:50,stroke:30,work:100,fish:80,pick:60}}
+const tasks={feed:['밥 주기',3],bath:['목욕시키기',1],stroke:['쓰다듬기',1],work:['카페 주문 전달',5],fish:['물고기 낚기',3],pick:['마을 채집',3]}
+const marketDay=t=>Math.floor((t+32400000)/86400000)
+function diary(day){return ['stroke','pick','work','fish','feed','bath'].filter((x,i)=>i<2||i===2+day%4||i===2+(day+1)%4)}
+const plots=[[295,279],[420,311],[620,450],[707,366],[797,411],[416,745],[854,355],[781,472],[840,480],[910,405],[718,465],[960,639],[1140,310],[1400,290],[336,410],[630,760],[533,643],[260,691],[876,463],[714,316],[843,390],[910,456],[945,674],[1490,290]]
+const outfitSlot=i=>['hair','hat','eyes','hair','neck','body','body','body','bag','body','hat'][i-50]
+const permanent=i=>i>=50||i===14
+const stock=(l,i)=>i<11?l.bag[i]:l.market?.items?.[i]||0
+function marketState(l,now){
+ const m=l.market??={items:{},book:{},picked:{},days:0,stamp:0,wear:[]}
+ let day=marketDay(now)
+ if(day!==m.day){m.day=day;m.done={};m.paid={};m.shifts=0}
+ return m
+}
+function recordJob(l,key,now){let m=marketState(l,now);if(tasks[key])m.done[key]=(m.done[key]||0)+1}
+
+// 24px pixel plates. Legacy items use the exact source grid behind pixelSrc.
+const ecoPlates=new Map()
+function ecoArt(id){
+ id=Number(id)
+ if(ecoPlates.has(id))return ecoPlates.get(id)
+ let cv=document.createElement('canvas');cv.width=cv.height=24
+ let g=cv.getContext('2d')
+ const palette={x:'#543e49',q:'#956261',z:'#a285b5',v:'#d2bce8',V:'#8a6ea7',s:'#b85865',r:'#e88382',p:'#ffb8ab',w:'#fffbea',c:'#ffe6c0',n:'#e8bf8d',b:'#bc805a',o:'#df8949',y:'#ffd565',u:'#a2dcd7',a:'#659fa5',h:'#446c78',g:'#9db96d',d:'#528168',l:'#d7dc86',k:'#818692',j:'#bcc3bf',i:'#e3eff2',t:'#81c4b4'}
+ function dot(x,y,v,w=1,h=1){g.fillStyle=palette[v]||v;g.fillRect(x,y,w,h)}
+ function glyph(x,y,data,colors=palette){data.split('/').forEach((r,j)=>[...r].forEach((v,i)=>{if(colors[v])dot(x+i,y+j,colors[v])}))}
+ function center(data,colors=palette){let rows=data.split('/');glyph(12-Math.ceil(Math.max(...rows.map(r=>r.length))/2),12-Math.ceil(rows.length/2),data,colors)}
+ function line(x,y,u,v,c){let n=Math.max(Math.abs(u-x),Math.abs(v-y),1);for(let k=0;k<=n;k++)dot(Math.round(x+(u-x)*k/n),Math.round(y+(v-y)*k/n),c)}
+ const spark='..w../.wcw./wcycw/.wcw./..w..'.replace(' ','')
+ if(id>=0&&id<=10){center(plates[id].replaceAll(' ',''),inks);ecoPlates.set(id,cv);return cv}
+ if(id===11||id===78){
+  center('.........dd......./........dggd....../.......ccncc....../.....ccwwwwcc...../...ccwwwwwwwnc..../.ccwwwwnnnwwwcc.../cwwwwwwwwnnwwwcc../nnnnnnnnnnnnnnnnb./bbbooooooobbbbbbb./dggggllddggggllgdd/.ddrrrggggrrrrsdd./.rrrrssssrrrrrrrs./.ccyyyccccyyycccb./.wwwwwwwwwwwwcccn./.nnnnnnnnnnnnbbbb./..bbbbbbbbbbbbbb..')
+ }else if(id===12)center('.....aaaaaaa../....aauuuuuu../....a..ah..../.......ah..../.....ttttt..../.....aaahh..../....uiiiuua.../...uiwwuuuuua../..uiwuuuuuuua./..uiwuuiiuuua./..uiucccccuua./..uicddgggcua./..uicgdl gdcua./..uiccgddccua./..uiucccccuua./..uiuuuuuuata./..utttttttaaa./...aaaaaaaaa..'.replaceAll(' ',''))
+ else if(id===13){center('...ww.........ii./..wiuw.......iuwi/...uu...ww....ii./......ppppp...../....ppwwppprr.../...pwwppppprrrr../..pwwppppwrrssr./..pwpppwwrrssss./.ppppwwwrrrrsssa/.ppwwwrrrwwwssva/.wwwrrwwwccwwvva/.rrwwwccwwvvvvva/.wwccwwwvvvvzzza/..wwvvvvivzzzza./..vviivvvzzzzVa./...vvvvzzzzVVa../....zzzzVVVVa.../......VVVVa.....');glyph(14,9,'..w../.www./wwyww/.www./..w..')}
+ else if(id===14){line(4,20,10,8,'q');line(5,20,11,8,'n');line(11,8,15,4,'b');line(15,4,19,3,'b');line(19,4,19,14,'h');glyph(2,13,'....qq./...qqxb/..qqxny/.bqxbbb/bbqqxx./bqq..../qq.....');glyph(18,12,'.r./rrs/wwc/cca/.a./.a./aa.')}
+ else if(id===15)center('.....ppprrr..../....pp..rssr.../...pr..rrrsr.../..prs..rss...../..rs.........../.pppppppppppp../.nnnnnnnnnnnb../ncccccccccccnnb/bbbbbbbbbbbbqqq/.uiiiiiiiiiua../.uiwaaaaaaaua../.uiarruurauaa../.uiarrrrrauaa../.uiaurrruaauaa../.uiuaaaaauuua../.utttttttttta../..aaaaaaaaaa...')
+ else if(id===16)center('...rrr......rrr.../..rpppr....rpwpr../..rp.rrr..rrr.pr../..srpppryy rppprs../....ss sryorsss..../pppppppyyyyppppppp/rprrrrryccyrrrrrrs/rrrrrrryccyrrrrrss/sssssssoyyosssssss/.prrrrryccyrrrrss./.prwrrryccyrrrrss./.prrrrryccyrrrrss./.prrrrryccyrrprss./.prrrrryccyrrrrss./.prrrrryccyrrrrss./.ssssssryyrssssss.'.replaceAll(' ',''))
+ else if(id>=20&&id<=31){
+  // Width profile, dorsal silhouette, fin and scale markings per species.
+  let [dark,mid,light,profile,fin,tail]=[
+   ['h','a','u','12334444433221',1,0],['q','b','n','123344444433221',2,1],['h','t','i','112223333222211',0,2],['q','b','n','1122222222221111',0,3],
+   ['s','o','y','1234455544321',3,4],['s','r','w','123334444433221',2,2],['d','g','u','122333444333221',1,0],['h','a','t','1345555554321',4,1],
+   ['b','o','y','12334444433221',2,4],['V','v','i','1233445544321',3,5],['s','r','p','1234455554321',1,4],['h','V','z','1233445554321',4,5]
+  ][id-20]
+  let color={a:dark,b:mid,c:light,w:'#fffdf0'}
+  let tails=['....b/..bba/.bcca/bbba/bba/bbba/.bcca/..bba/....b','..bb/.bcb/bcca/bcba/bbba/bbba/.baa/..aa','....c/...ca/..ba/.ba/ba/b/.ba/..ba/...ca/....c','..c/bbba/ccba/bbba/..b','....cc/.bccb./.bcba./bcbaa./bbaa../bbaa../bca.../bcbaa./.bcbaa/..bcb./....b.','.....c/....cb/..ccb./.cbb../bba.../ba..../bba.../.cbb../..ccb./....cb/.....c']
+  glyph(Math.min(17,2+profile.length-1),12-Math.floor(tails[tail].split('/').length/2),tails[tail],color)
+  if(fin)glyph(8,8-['',2,3,4,4][fin],['','..bbb/.bcbba/bbaaaa','...bbbbb/.bbcbba/bbbaaa/baaaa','..ccccc/.bcbb./.bbcb./bbbaa./baaaa','..c..c..c/.cb.cb.cb/bcbbcbbca/bbbaaaaaa/aaaaaaaa'][fin],color)
+  for(let i=0;i<profile.length;i++){
+   let r=+profile[i],x=i+2
+   dot(x,12-r,dark,1,2*r+1);dot(x,12-r+1,mid,1,2*r-1)
+   if(r>1){dot(x,12-r+1,light);dot(x,11+r,light)}
+   if(i>=6&&r>=3){
+    if(id===25)dot(x,11+(i%5===0?1:0),(i%5<2)?'r':'w',1,r-1)
+    else if(id===26)dot(x,12,'p')
+    else if(id===27&&i%3===0)dot(x,13-r,'h',1,r)
+    else if((x+id)%2===0)dot(x,11+i%3,light)
+   }
+  }
+  dot(5,11,'x',2,2);dot(5,11,'w');dot(2,13,dark,2)
+  if(id===21||id===28){line(2,14,3,16,dark);line(4,14,6,16,dark)}
+  if(id!==23)glyph(8,13,'cccc/bbba/.baa/..a',color)
+  if(id===24)glyph(3,8,'rrr/rrs')
+  if(id===29)glyph(9,9,'..ww/.ww../ww.../ww.../.ww../..www')
+  if(id===30)glyph(8,9,'ww.ww/wpppw/.wpw./..w..')
+  if(id>=28)glyph(16,3,spark)
+  if(id===31)glyph(9,9,spark)
+ }else if(id>=32&&id<=46){
+  const stem=()=>{line(12,11,12,19,'d');glyph(5,12,'ggg........gggg/.gllgd...dggll./..dggg..dgllg../....ddg.dgdd.../......ddd......')}
+  const bloom=['...ww.ww.../..wcwwwcw../...wwwww.../wwwwyyywwww/wcwyyooywcw/.wwwyoywww./wwwwyyywwww/..wwwwwww../..wcw.wcw../...w...w...','...y..yy..y./.yycyyycyyy./.ycyyyyyycyy/ycyyyyoyyyy./.yyyooyoyoyy/yyyooyooyyo./.oyoyyyoyyo./..oooyoyoo../....ddgd....','..vv...vv../.viiv.vivv./.vivvzvvvz./..vvvzvvz../vvvzzwzzvvv/vivvwywvvvz/.zzvvwvvzz./...zvvvz.../...zvivz.../....zzz....','...ll.ll.../...glglg.../....gdg..../llg..d..gll/lglg.d.gglg/.gggdgdggg./.ddd.d.ddd.','..srrrrs.../.rpprssprs./srprpprrps./rprrrsrprr./rrprsrrrsr./srprrprrrs./.srrppprs../..ssrrss.../..dgdddgd..']
+  if(id<=36){stem();let j=id-32;glyph(j===1?6:7,j===3?6:3,bloom[j])}
+  else if(id===37)center('.........ppp..pp/........pwpppppr/.........ppppprr/...pw.....pppprr./...pr....ppprr../.........rr...../................/pp.pp.........../pwppr...pwpp..../.ppr....pppr..../..rr.....rr.....')
+  else if(id===38||id===46){center('.......ppp....../.....pprrrrp..../....prrwwrrrp.../...prrrwwrrrrr../..prwwrrrrrwrrr./.prrwwrrrrwwrrs./.rrrwwwrrrwwrss./prrrrrrrrrrrssss/ssssssssssssssss/.bbbbnccnnbbbb../.....cwwcn....../.....cwwcn....../....cwwwwcn...../....cwwwwcn...../....nccccnb...../...dgnnnnbgd....',id===38?palette:{...palette,p:'#dceefe',r:'#9b9ed9',s:'#756590',b:'#9487aa'});if(id===46)glyph(17,3,spark)}
+  else if(id===39)center('.........bb.../........bbgggg/.......bb.gglg/....bbbbb...dg/..bbnbbnbbb.../.bnbbnbbnbbb../.bbnbbnbbnbb../qqqqqqqqqqqqq./.ycnnnnnnnbb../.ycnnnnnnnbb../..cnnnnnnbb.../..nnnnnnnbb.../...nnnnnbb..../....nnnbb...../......bb......')
+  else if(id===40)center('.....bb...../....nbnb..../...nbbbnb.../..bbqnbqbb../..nbbbnbbb../.bbqnbbqnbb./.nbbbnbbbnb./bbqnbbqnbbbq/nbbbnbbbnbbq/.bqnbbqnbbq./.nbbbnbbbnq./..bqnbbqbq../...bbbbbb.../....qqqq....')
+  else if(id===41)center('ggglg....gggg./.ggglg.ddglggg/..ddggdggggdd./....ddbbddd.../....b.b.b...../..rrr.b.rrr.../.rprrsbrwrrs../.rrrssbrrrss../..sssrrrsss.../....rwrrs...../....rrrss...../.....sss......')
+  else if(id===42){line(6,20,16,3,'d');for(let j=0;j<3;j++)glyph(7-2*j,4+4*j,'..glg.....gllg/...glg..dggdg./....ddgdgdd../......dd.....')}
+  else if(id===43)center('.........jjj.../.......jiijjk../......ijjjjjkk./.....jjjjjjjkk./.....jkkjjjkkk./..jjjkkkkkkkkh./.jiijjkkhhhhhh./ijjjjjjk..jjj../jjjjjkkk.jijkk./kkkkkkhh.hkkkh.')
+  else if(id===44){stem();glyph(6,3,'..lg..gl../.llggggll./.lgggdggg./..gggdgg../...ddyd.../..gggdggg./.lgggdgglg/.llggdgglg/..gg..ggg.')}
+  else if(id===45){stem();glyph(6,3,'......w....../.....wyw...../.....wyw...../....wyyyw..../wwwwyyyyywwww/.wyyooyooyyw./..wyoyyyoyw../...wyyoyyw.../...wywwwwyw../..wyw...wyw../..w.......w..');glyph(17,2,spark)}
+ }else if(id>=50&&id<=60){
+  center(ecoStitch[id-50])
+ }else if(id>=70&&id<=75){
+  let [liquid,shade]=[['q','x'],['n','b'],['p','r'],['b','q'],['y','o'],['o','s']][id-70]
+  if(id<72){center('...cccccccccc...../..caaaaaaaaaac..../.caabbbbbbbaaac.../.caaaaabaaaaaac.../.wccccccccccccc.../.wiuuuuuuuuuuaccc./.wiuuuuuuuuuua..c./.wiuuuuuuuuuua..c./.wiuuuuuuuuua.ccc./..uiuuuuuuuaaa..../...uaaaaaaaa....../wwwwwwwwwwwwwwwww./.iiiiiiiiiiiiiii../..aaaaaaaaaaaaa...', {...palette,a:'#659fa5'});dot(6,7,liquid,9,2);if(id===71)glyph(8,7,'ww.ww/.www./..w..')}
+  else{line(14,11,17,2,'s');dot(17,2,'r',4);glyph(5,6,'iiiiiiiiiiiiii/uiaaaaaaaaaaau/uiwuiaauuuuiiu/uiaaaaaaaaaabu/.iwaaaaaaaabu./.iuwaaaaaaabi./.iuaaaaaaaabi./.iuaaaaaaabbi./..iwaaaaaabi../..iwaaaaaabi../..iuaaaaabbi../..iubbbbbbbi../..iiiiiiiiii..', {...palette,a:palette[liquid],b:palette[shade]});glyph(4,4,['rrs','..gg./.ggdg/prrrs/rwrrs/ryryr/.rsr./..s..','bbbbbb/bqqbqq/bqqbqq/bbbbbb/bqqbqq/bqqbqq','..yyy../.ywwwy./ywywywy/ywwwwwy/ywywywy/.ywwwy./..yyy..','..dggg./.ddgg../rppprr./pwppprr/pppprrr/.ppprs./..rrs..'][id-71])}
+ }else if(id===76||id===77){
+  glyph(2,13,'..iiiiiiiiiiiiiiii../.iwwwwwwwwwwwwwwwwi./iwwccccccccccccccwwi/iwccccccccccccccccwi/.iwwwwwwwwwwwwwwwwi./..auuuuuuuuuuuuuua../....aaaaaaaaaaaa....')
+  if(id===76)glyph(6,4,plates[6],inks)
+  else{glyph(3,5,plates[4],inks);glyph(10,7,plates[4],inks)}
+ }
+ // One pixel outline behind the opaque tiles.
+ let rim=document.createElement('canvas');rim.width=rim.height=24
+ const r=rim.getContext('2d')
+ for(const [i,j] of [[1,0],[-1,0],[0,-1],[0,1]])r.drawImage(cv,i,j)
+ r.globalCompositeOperation='source-in';r.fillStyle='#5c4343';r.fillRect(0,0,24,24)
+ g.globalCompositeOperation='destination-over';g.drawImage(rim,0,0);g.globalCompositeOperation='source-over'
+ ecoPlates.set(id,cv);return cv
+}
+const ecoStitch=[
+ '.uuu.......uuu./uwwuu.....uwwuu/uwuuuaaaaauuuua/uuuaauwuuaauuua/uaaauuaauuaaaaa/.aaauuaauuaaaa./...uua...uua.../..uuua...uuua../..a.a.....a.a..',
+ '......yy......../....nnnnnnn...../...nccnnnnnnn.../..ncnnnnnnnnbb../..ncnnnnnnnnbb../..rrrrrrrrrrss../..ssssssssssss../nccccccccccnnnnn/nnnnnnnnnnnnbbbb',
+ '..xxxxxx......xxxxxx../.xwi....x....xwi....x./xiw......xxxxiw......x/x........x..x........x/x........x..x........x/x........x..x........x/.x......x....x......x./..xxxxxx......xxxxxx..',
+ '...gg......./..glg...vv../...dd..vwwv./....v..vwwv./...vivvvyyvv/.vvivvvyywz./viivyyvvzz../.vvvyyvzz.../..zzvvvz.../....zvvz....',
+ '.tttttttttttttt./twwwttwwttwwttta/tuutttuuttuuttta/aaaaaaaaaaaaaaaa/..........twwt../..........tutt../..........tttt../..........aaaa../..........t..t..',
+ '...ttt....ttt.../..ttwwttttwwtt../.tutttwwwwttttt./ttttttttttttttta/tttttttyytttttta/aaaauttttttaaaaa/....uttyyttt..../....uttttttt..../....aaaaaaaa....',
+ '....vv....vv..../....vwwvvwwv..../....vvvvvvvv..../....vzzwwzzv..../...zzzzvvzzzz.../...vivvvvvvvz.../..vivvvzzvvvzz../..vvivzzvvizzz../.vvvizzvvvizzzz./wwwwwwwwwwwwwwww/.ww..ww..ww..ww.',
+ '....nn....nn..../....nc....cn..../....nccccccn..../....nwwwwccn..../.bbbnyyyyyynbbb./....nccccccn..../...nwwbrrbccn.../...nwwbrrbccn.../...nccbbbbccn.../...nccccccccn.../...nnnnnnnnnn...',
+ '......bbbb....../.....b....b...../....b......b..../...b........b.../..b..........b../.bbbbbbbbbbbbbb./bnnnnnnnnnnnnnnb/bnbbbbbbbbbbbbbb/bnbbbbyyyybbbbbb/bbbbbbbyybbbbbbq/bbbbbbbbbbbbbbbq/bbbbbbbbbbbbbbbq/.qqqqqqqqqqqqqq.',
+ '......zwwz....../....zwwvvwwz..../...zwhhaahhwz.../..zwhhayyahhwz../..whhayyyyaahw../.whhaaayyaaahhw./.whayyahhaayyhw./whhyyyaahhayyyhw/whhhhhhhhhhhhhhw/wwwwwwwwwwwwwwww',
+ '.......y......./..w...ywy...w../..y...yyy...y../..yy.yyyy y.yy../..yyyooroo yyy../..yccorproccy../..nyyyoroyyyn../..ooooooooooo..'.replaceAll(' ','')
+]
+// Called at the end of render(), in the same 52×52 local frame.
+function ecoWear(canvas,pet,dir=0,t=0,walk=false,mood=''){
+ if(!Array.isArray(pet?.wear)||!pet.wear.length)return
+ const g=canvas.getContext('2d'),p=pet.p,side=dir%2,back=dir===2,b=p[0],r=[7,9,8,8,6,6][b]
+ let step=walk?[0,1,0,-1][Math.floor(t/150)%4]:0,sit=['sit','sleep','yawn'].includes(mood)
+ let y=17+[0,0,1,0,-2,2][b]+(sit?3:0)+(walk?-Math.abs(step):t%2100>1340?1:0)
+ if(mood==='sleep')y+=Math.round(Math.sin(t/550))
+ let x=25+(mood==='wiggle'?Math.round(1.6*Math.sin(t/50)):0),hx=x-side*2,neck=y+19
+ g.save()
+ if(dir===1)g.setTransform(-1,0,0,1,52,0)
+ else g.setTransform(1,0,0,1,0,0)
+ const outline='#50384a',ivory='#fff9df',gold='#ffd365'
+ function dot(x,y,c,w=1,h=1){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function plate(n,x,y){g.drawImage(ecoArt(n),x-12,y-12)}
+ const has=n=>pet.wear.includes(n)||pet.wear.includes(''+n)
+ for(let id of [55,56,57,59]){
+  if(!has(id))continue
+  const [dark,mid,lit]=({55:['#45767b','#74b8af','#aeebd6'],56:['#8b6396','#c597d6','#eacbf0'],57:['#b26e4d','#ffe5bf','#fffdf0'],59:['#4f4775','#66669b','#acb6e7']})[id]
+  let tall=id===56||id===59,hem=Math.min(46,Math.max(neck+3,(sit?43:44)+(tall?1:-1))),h=hem-neck
+  for(let j=1;j<=h;j++){
+   let k=id===57?Math.min(r-2,2+Math.floor(j/2)):tall?r-2+Math.floor(4*j/h):j<3?r:r-2
+   dot(x-k-1,neck+j,outline,k*2+3)
+   dot(x-k,neck+j,dark,k*2+1)
+   dot(x-k,neck+j,mid,k*2-1)
+   dot(x-k+1,neck+j,lit)
+   if(tall&&j>=h-1)dot(x-k,neck+j,j===h?dark:ivory,k*2+1)
+   if(!back&&j<h-1){
+    const col=x-side*3
+    if(j<=2)dot(col-3+j,neck+j,ivory,7-2*j)
+    else if(id===57){dot(col-1,neck+j,j===3?'#de8472':'#a55350',3)}
+    else if(id===59||j%2===1)dot(col,neck+j,gold)
+   }
+   if(j===h&&!tall)dot(x-k,neck+j,dark,k*2+1)
+  }
+  if(id===59&&!back){let col=x-3*side;dot(col-1,neck+2,gold,3);dot(col,neck+1,gold,1,3);dot(col,neck+2,ivory)}
+ }
+ if(has(58)){
+  let yy=Math.min(neck+5,42),xx=x+(back?-5:5)
+  for(let i=0;i<9;i++)dot(x+(back?-1:1)*(i-4),neck+1+Math.floor(i/2),'#88534d',2)
+  dot(xx-4,yy-2,outline,9,6);dot(xx-3,yy-3,outline,7,8);dot(xx-3,yy-2,'#b7724d',7,6);dot(xx-3,yy-2,'#e6b273',7,3);dot(xx-1,yy,gold,3,2)
+ }
+ if(has(54))plate(54,x,neck+5)
+ if(has(52)&&!back){
+  for(let i of side?[0]:[-1,1]){
+   const u=hx+(side?0:i*7),v=y+10
+   dot(u-3,v-4,outline,7);dot(u-3,v+4,outline,7)
+   for(let k of [-1,1]){dot(u+k*5,v-2,outline,1,5);dot(u+k*4,v-3,outline);dot(u+k*4,v+3,outline)}
+   dot(u-3,v-3,ivory,2)
+  }
+  if(side)dot(hx+5,y+8,outline,8)
+  else dot(hx-2,y+9,outline,5)
+ }
+ if(has(50))plate(50,hx-8,y+1)
+ if(has(51))plate(51,hx,y-2)
+ if(has(53))plate(53,hx-9,y+2)
+ if(has(60))plate(60,hx,y-2)
+ g.restore()
+}
+
+// Boutique & counter art, rendered once into the game's shared sprite cache.
+function ecoShopBrush(c){
+ const ink='#53444c',line='#815655',oak='#b87963',gold='#e5b578',milk='#ffefce',pink='#dc908c',ruby='#ab626d',mint='#81aaa0',teal='#426260'
+ function b(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function frame(x,y,w,h,f,edge=ink){b(x,y,w,h,edge);b(x+1,y+1,w-2,h-2,f)}
+ function gem(x,y,w,h,f){b(x+2,y,w-4,h,f);b(x,y+2,w,h-4,f);b(x+1,y+1,w-2,h-2,f)}
+ function bow(x,y,f){
+  for(let dx of [-8,1]){
+   gem(x+dx,y-4,8,9,ink);gem(x+dx+1,y-3,6,7,f);b(x+dx+2,y-2,3,1,milk)
+  }
+  frame(x-2,y-2,5,5,gold)
+ }
+ function dress(x,y,f,shadow){
+  frame(x-1,y-5,3,7,gold);b(x-4,y-6,9,2,line);b(x-4,y-6,7,1,gold)
+  b(x-3,y-2,7,3,milk)
+  for(let dx of [-10,4]){
+   gem(x+dx,y,7,8,ink);gem(x+dx+1,y+1,5,6,f);b(x+dx+1,y+5,5,2,milk)
+  }
+  frame(x-5,y,11,10,f);b(x-3,y,7,2,milk);b(x-2,y+2,5,1,milk)
+  b(x,y+3,1,5,shadow)
+  for(let i=0;i<6;i++){
+   let r=5+i
+   b(x-r-1,y+8+i*2,2*r+3,2,ink)
+   b(x-r,y+8+i*2,2*r+1,2,f)
+   b(x-r+1,y+8+i*2,1,2,milk);b(x+r-2,y+8+i*2,3,2,shadow)
+   b(x+(i>>1)+2,y+8+i*2,1,2,shadow)
+  }
+  b(x-5,y+8,11,2,shadow);b(x-2,y+7,4,3,gold)
+  b(x-11,y+20,23,2,ink);b(x-10,y+19,21,2,milk)
+  for(let i=-9;i<=9;i+=3)b(x+i,y+18,1,2,milk)
+ }
+ function clerk(x,y,f,hat){
+  // Paws overlap the front lip of the counter.
+  gem(x-12,y-12,25,12,ink);gem(x-11,y-12,23,12,hat)
+  frame(x-7,y-7,15,6,milk,line)
+  for(const dx of [-13,5]){
+   gem(x+dx,y-32,9,12,ink);gem(x+dx+1,y-31,7,10,f);b(x+dx+2,y-29,5,7,pink)
+   gem(x+dx+1,y-3,7,6,line);gem(x+dx+2,y-3,5,5,f)
+  }
+  gem(x-15,y-26,31,17,ink);gem(x-13,y-28,27,21,ink)
+  gem(x-14,y-25,29,15,f);gem(x-12,y-27,25,19,f);b(x-10,y-9,21,2,line)
+  for(let d of [-1,1]){
+   b(x+6*d-1,y-20,3,5,ink);b(x+6*d-1,y-20,1,1,milk)
+   b(x+10*d-2,y-15,5,2,pink)
+  }
+  gem(x-5,y-16,11,7,milk);b(x-2,y-16,5,2,ink);b(x,y-14,1,2,ink)
+  b(x-2,y-12,2,1,line);b(x+1,y-12,2,1,line)
+  gem(x-9,y-34,21,9,ink);gem(x-8,y-33,19,7,hat)
+  b(x-11,y-26,24,2,ink);b(x-6,y-32,10,1,milk)
+  b(x+1,y-36,4,3,line);b(x+4,y-31,3,3,gold)
+  gem(x-4,y-7,9,5,ink);b(x-3,y-6,7,3,hat);b(x,y-6,1,3,milk)
+ }
+ return {ink,line,oak,gold,milk,pink,ruby,mint,teal,b,frame,gem,bow,dress,clerk}
+}
+function ecoFacade(c){
+ vintageHouse(c,1)
+ const {ink,line,oak,gold,milk,pink,ruby,mint,teal,b,frame,gem,bow,dress}=ecoShopBrush(c)
+ // Scalloped slate courses and a gold-trimmed attic dormer.
+ for(let y=0;y<8;y++){
+  const left=23-2*y
+  b(left,22+y*6,216-2*left,6,'#754754')
+  for(let x=left;x<216-left-8;x+=11){
+   b(x,22+y*6,10,4,(x+y)%7?ruby:'#b66d74')
+   b(x+1,26+y*6,8,2,ruby);b(x+2,26+y*6,6,1,pink);b(x+1,23+y*6,1,2,pink)
+  }
+ }
+ frame(20,16,176,6,ruby);b(22,17,172,2,pink)
+ for(let y=0;y<44;y++){
+  b(106-y,13+y,5+2*y,1,ink)
+  if(y>4)b(111-y,13+y,2*y-5,1,milk)
+  for(let d of [-1,1])b(107+d*y,14+y,3,2,gold)
+ }
+ gem(95,30,27,21,ruby);gem(96,31,25,19,milk);bow(108,40,pink)
+ frame(44,54,128,32,oak);frame(46,56,124,28,gold);frame(48,58,120,24,'#834f5c')
+ const glyph={B:[30,17,17,30,17,17,30],O:[14,17,17,17,17,17,14],U:[17,17,17,17,17,17,14],T:[31,4,4,4,4,4,4],I:[14,4,4,4,4,4,14],Q:[14,17,17,17,21,18,13],E:[31,16,16,30,16,16,31]}
+ Array.from('BOUTIQUE').forEach((l,i)=>glyph[l].forEach((row,j)=>{for(let k=0;k<5;k++)if(row&(16>>k))b(54+14*i+2*k,62+j*2,2,2,milk)}))
+ for(let x of [48,168]){
+  b(x-20,98,40,36,teal);b(x-18,105,36,27,'#688184')
+  b(x-1,105,2,28,oak);b(x-8,131,16,2,gold)
+  dress(x,109,x===48?pink:mint,x===48?ruby:teal)
+  for(let i=0;i<6;i++){
+   let a=x-24+8*i
+   b(a,90,8,12,i%2?milk:pink);gem(a,99,8,7,i%2?'#e3c8a1':ruby)
+  }
+  for(let i=0;i<4;i++)b(x+12+i,124-i,2,2,'#bbd2c3')
+ }
+ for(let x of [91,106,121])b(x,103,4,54,ruby)
+ b(92,103,32,3,pink);b(92,133,32,5,pink);b(92,154,32,3,pink)
+ bow(108,94,ruby)
+}
+function ecoRoom(c,area){
+ if(!['shop','cafe','boutique'].includes(area))return
+ const {ink,line,oak,gold,milk,pink,ruby,mint,teal,b,frame,gem,bow,dress,clerk}=ecoShopBrush(c)
+ if(area==='boutique'){
+  // Brass rail and hanging frocks above two drawers.
+  frame(25,51,86,76,oak);frame(29,54,78,57,'#98655f')
+  b(30,62,76,3,ink);b(30,62,76,1,gold)
+  for(let i=0;i<3;i++){
+   const x=42+26*i
+   dress(x,70,[pink,mint,'#c198ad'][i],[ruby,teal,'#815875'][i])
+   gem(x-10,104,20,5,milk);gem(x-8,100,16,4,[mint,pink,gold][i])
+  }
+  for(let x of [30,69]){frame(x,112,38,13,gold);frame(x+16,116,6,4,oak)}
+  frame(355,53,88,75,oak);frame(359,56,80,66,'#a66c72')
+  for(let i=0;i<4;i++){
+   let x=360+20*i
+   b(x,57,13,64,i%2?pink:'#d28080');b(x+1,57,2,63,'#f4b29b')
+   gem(x+4,54,6,5,gold)
+  }
+  for(let x of [360,435])frame(x,119,6,13,gold)
+  gem(348,44,101,13,line);gem(349,45,99,10,ruby)
+  bow(398,51,milk)
+  // Floor mirror with angled shine.
+  gem(303,53,45,80,ink);gem(305,54,41,77,gold);gem(308,56,35,72,line);gem(310,58,31,67,'#9bc3b7')
+  for(let i=0;i<26;i++){
+   b(312+i,93-i,2,6,'#dfe8cb');b(312+i,104-i,2,2,'#dfe8cb')
+  }
+  for(let x of [307,335])frame(x,128,7,8,oak)
+  bow(325,55,pink)
+  for(let i=0;i<2;i++)bow(265+20*i,92,i?pink:mint)
+  for(let x of [174,296])bow(x,115,ruby)
+  clerk(229,96,'#f9d6ac',ruby)
+ }else if(area==='shop'){
+  for(let j=0;j<3;j++){
+   let y=76+j*20
+   b(30,y-14,76,14,'#78574c')
+   for(let i=0;i<5;i++){
+    let x=37+15*i
+    if(j===0){
+     gem(x-6,y-10,12,10,line);gem(x-5,y-10,10,9,i%2?'#df7660':'#c15350')
+     b(x,y-13,1,4,ink);b(x+1,y-13,4,3,'#96bb64');b(x-3,y-8,2,2,milk)
+    }else if(j===1){
+     gem(x-7,y-9,14,9,line);gem(x-6,y-9,12,8,gold)
+     for(let a=-4;a<6;a+=4)b(x+a,y-8,2,4,milk)
+    }else{
+     frame(x-4,y-11,9,11,mint);b(x-3,y-8,7,5,milk);b(x-2,y-13,5,3,gold)
+    }
+   }
+  }
+  clerk(244,96,'#e4ae73',teal)
+ }else{
+  // Dual-spout espresso machine, gauge, drip tray and two cups.
+  frame(249,68,42,29,teal);frame(247,66,46,13,mint);b(249,67,42,2,milk)
+  for(let x of [257,278]){
+   frame(x-4,70,9,6,milk);b(x,71,1,3,ruby)
+   frame(x-2,79,6,5,oak);b(x+2,81,10,2,ink)
+   frame(x+4,87,5,5,milk);frame(x-4,86,10,8,milk);b(x-2,87,6,2,line)
+  }
+  b(250,94,40,2,gold);clerk(227,96,'#ffebc4',ruby)
+ }
+}
+
+let prices=marketDefault,marketBusy=false,clockDiff=0,mailGifts=[],bathItem=7,refreshShop=null
+const marketNow=()=>Date.now()+clockDiff
+const badgeArt=new Map()
+function plate(i){
+ if(!badgeArt.has(i))badgeArt.set(i,ecoArt(i).toDataURL())
+ return '<img class="econIcon" src="'+badgeArt.get(i)+'" alt="">'
+}
+const eb=(id,label,on=false)=>btn('econ:'+id,label,on?'on':'')
+const walletText=()=>pic(14)+save.life.coins
+const owned=i=>stock(save.life,i)
+const mstate=()=>save.life.market||{items:{},wear:[],picked:{},book:{}}
+const groupOf=i=>i<7||i===11?'음식':[7,12,13].includes(i)?'생활용품':i<10?'장난감':i===10?'가구':i===16?'선물':i<20?'낚시 도구':i<32?'물고기':i<50?'채집':i>=55&&i<=59&&i!==58?'의상':'액세서리'
+const quality=i=>i===60?'한정':i>=28&&i<32||i>=44&&i<47||i===59?'희귀':i>=24&&i<28?'고급':'일반'
+const marketIDs=marketNames.map((s,i)=>i).filter(Number.isInteger)
+const flavor='잔잔한 물풀 사이로 숨어요|느릿느릿 헤엄치는 연못의 주인|떼를 지어 반짝여요|진흙 속 숨바꼭질 대장|부채처럼 팔랑이는 꼬리|알록달록 비단 무늬|힘차게 물 위로 뛰어요|아가미 옆 푸른 점|햇살을 품은 금빛 비늘|달이 뜨면 은빛으로 빛나요|벚꽃잎처럼 가벼운 지느러미|꼬리에 작은 밤하늘이 있어요'.split('|')
+function describe(i){
+ if(i<7||i===11)return '포만감 +'+(balance.foods[i]||30)
+ if(i<17)return ({7:'청결도 +55',8:'함께 공놀이',9:'깃털 따라잡기',10:'잠들면 에너지 회복',12:'청결도 +70',13:'청결도 +90',14:'계속 사용하는 낚싯대',15:'던질 때 한 개씩 사용',16:'딸기와 쿠키 각 2개'})[i]
+ if(i<50)return (flavor[i-20]||'산책길에 주운 작은 보물')+' · '+(prices.sell[i]?prices.sell[i]+'코인에 판매':'소장 전용')
+ return groupOf(i)+' · 옷장에서 자유롭게 갈아입기'
+}
+function ecoPanel(title,body){
+ held.clear()
+ if(screen==='walk')trip.joy=[0,0]
+ modal(title,'<section class="market">'+body+'</section>')
+}
+function cashBar(){
+ const el=$('#cashBar');if(el)el.innerHTML=walletText()
+ if(screen==='home')hud()
+}
+async function trade(action,args={},then){
+ if(!member||!save||marketBusy)return
+ const owner=member.id
+ for(let ticks=0;ticks<20&&sending&&!offline;ticks++)await new Promise(resolve=>setTimeout(resolve,80))
+ if(marketBusy||member?.id!==owner)return
+ if(queue.length||sending||offline)return toast('저장과 연결이 끝나면 다시 눌러 줘.')
+ const who=member.id,op=crypto.randomUUID(),req={action,op,rev:member.rev,control:controlID,...args}
+ marketBusy=true
+ let a
+ try{
+ try{a=await rpc('market',req)}catch(e){if(e.denied||member?.id!==who)throw e;a=await rpc('market',req)}
+ if(member?.id!==who||a.rev<member.rev)return
+ clockDiff=a.now-Date.now();prices=a.cfg
+ if(a.gifts)mailGifts=a.gifts
+ member.rev=a.rev;save=a.data;if(screen==="home")pet=save.pet
+ if(screen==='walk'){trip.hero.pet=save.pet;trip.hero.fx=mstate().fx;trip.hero.cast=mstate().cast}
+ cashBar()
+ }catch(e){toast(e.message);return}finally{marketBusy=false;flush()}
+ then?.(a)
+ if(a.info){song(523,659,784);toast(a.info)}
+}
+function notebook(){
+ let m=mstate(),d=m.days%7,claimed=m.stamp===m.day,idx=claimed?(d+6)%7:d
+ const names=prices.stamps.map((v,j)=>[v+'코인','딸기 ×'+v,v+'코인','케이크 ×'+v,v+'코인','랜덤 ×'+v,owned(prices.bonusItem)?v+'코인':marketNames[prices.bonusItem]][j])
+ ecoPanel('오늘의 여우닝 일기',row(eb('bag','보관함'),eb('closet','옷장'),eb('book','도감'),eb('inbox','선물 '+mailGifts.length),eb('ledger',walletText()))+
+ '<div class="stamps">'+names.map((s,i)=>'<div class="'+(i===idx?'today':'')+'">'+(i<idx||claimed&&i===idx?'✓ ': '')+(i+1)+'일'+([0,2,4].includes(i)?pic(14):plate([0,0,0,6,0,16,prices.bonusItem][i]))+s+'</div>').join('')+'</div>'+
+ row(claimed?'오늘 출석 완료':eb('stamp','오늘 보상 받기',true),prices.event&&m.event!==prices.eventID?eb('event','이벤트 보상'):'',member.admin?eb('config','경제 관리'):'')+
+ diary(m.day).map(k=>{let [s,v]=tasks[k],p=Math.min(v,m.done[k]||0);return '<div class="quest">'+s+'　'+p+' / '+v+'<progress max="'+v+'" value="'+p+'"></progress>'+(m.paid[k]?'✓ 받음':p===v?eb('quest:'+k,'+'+prices.jobs[k]+' 받기',true):'+'+prices.jobs[k])+'</div>'}).join('')+
+ '<small>매일 한국 시간 자정에 새 일기가 열려. 출석은 쉬어도 이어져!<br>상점 · 부티크 · 카페 안쪽 카운터에 다가가면 거래하거나 일할 수 있어.</small>')
+}
+function shelves(type='bag',target='',selected){
+ let m=mstate(),wear=m.wear||[],isGift=type==='give',purchase=['shop','boutique'].includes(type),sale=type==='sell',book=type==='book'
+ let ids=marketIDs.filter(i=>book?i>=20&&i<50:purchase?prices.buy[i]&&(i>=50)===(type==='boutique'):sale?owned(i)&&prices.sell[i]:isGift?owned(i)&&![10,14,60].includes(i)&&!wear.includes(i):owned(i)&&(type!=='closet'||i>=50))
+ let categories=['전체',...new Set(ids.map(groupOf))]
+ let labels={shop:'여우상점',sell:'수집품 판매',boutique:'여우 부티크',bag:'보관함',give:'선물 포장',closet:'내 옷장',book:'작은 자연 도감'}
+ ecoPanel(labels[type],'<div class="stockTools"><select id="shelfTab">'+categories.map(v=>'<option>'+v+'</option>').join('')+'</select><input id="findStock" placeholder="이름 검색" maxlength="16"><select id="orderStock"><option>기본순</option><option>이름순</option><option>수량순</option></select>'+eb('journal',walletText())+(type==='shop'?eb('sell','판매'):sale?eb('shop','구매'):'')+'</div><div class="shelf"><div id="goods"></div><div id="details"></div></div>')
+ const goods=$('#goods'),view=$('#details')
+ function list(){
+ let shown=ids.filter(i=>($('#shelfTab').selectedIndex===0||groupOf(i)===$('#shelfTab').value)&&marketNames[i].includes($('#findStock').value.trim()))
+ let sort=$('#orderStock').selectedIndex
+ if(sort)shown.sort((a,b)=>sort===1?marketNames[a].localeCompare(marketNames[b]):owned(b)-owned(a))
+ if(!shown.includes(selected))selected=shown[0]
+ goods.innerHTML=shown.map(i=>eb('see:'+i,(book&&!m.book[i]?'<b>?</b>':plate(i))+marketNames[i]+'<small>'+(purchase?prices.buy[i]+' 코인':book?m.book[i]?'발견':'미발견':wear.includes(i)?'착용 중':'× '+owned(i))+'</small>',i===selected)).join('')||'아직 비어 있어.'
+ let i=selected
+ if(i==null){view.innerHTML='';return}
+ const unknown=book&&!m.book[i],price=purchase?prices.buy[i]:sale?prices.sell[i]:0
+ let max=permanent(i)?1:purchase?99:Math.min(99,owned(i))
+ let buttons=''
+ if(purchase||sale||isGift){
+ buttons=purchase&&permanent(i)&&owned(i)?'이미 보유 중':'<label>수량 <input id="units" type="number" min="1" max="'+max+'" value="1"></label>'+(isGift?'<input id="letter" maxlength="80" placeholder="짧은 편지"><select id="paper"><option>딸기 포장</option><option>소다 포장</option><option>말차 포장</option></select>':'<b id="total"></b>')+eb('confirm',isGift?'선물 보내기':sale?'판매하기':'구매하기',true)
+ }else if(!book){
+ if(i>=50)buttons+=eb('equip:'+i,wear.includes(i)?'벗기':'입기',true)
+ if(i<=13&&screen==='home'&&!save.life.sleeping)buttons+=eb('use:'+i,'사용하기',true)
+ if(i===16)buttons+=eb('open','상자 열기')
+ if(prices.sell[i]&&screen==='walk'&&trip.area==='shop'&&trip.hero.y<=180)buttons+=eb('sell:'+i,'판매')
+ if(![10,14,60].includes(i)&&!wear.includes(i))buttons+=eb('friends:'+i,'선물')
+ }
+ view.innerHTML=(i>=50?'<canvas id="tryOn" width="52" height="52"></canvas>':unknown?'':plate(i))+'<b>'+marketNames[i]+' · '+quality(i)+'</b><small>'+describe(i)+'</small><small>보유 '+owned(i)+(book&&m.book[i]?' · 누적 '+m.book[i].count+' · '+new Date(m.book[i].first).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'')+'</small>'+buttons
+ if(i>=50)render($('#tryOn'),{...save.pet,wear:[...wear.filter(j=>outfitSlot(i)!==outfitSlot(j)),i]},0,0)
+ let input=$('#units')
+ if(input){
+ const validate=()=>{let n=+input.value
+ if(!isGift)$('#total').textContent='총 '+n*price+'코인'
+ view.querySelector('button').disabled=!Number.isInteger(n)||n<1||n>max||purchase&&save.life.coins<n*price}
+ input.oninput=validate;validate()
+ }
+ refreshShop=(cmd,j)=>{
+ if(cmd==='see'){selected=j;list();return}
+ let qty=+input.value,wrap=$('#paper')?.selectedIndex,note=$('#letter')?.value
+ ask(isGift?'선물 보내기':sale?'판매 확인':'구매 확인',(isGift?esc(target.nick)+'에게 ':'')+marketNames[i]+' × '+qty+(isGift?' 보내면 돌려받을 수 없어.':' · '+qty*price+'코인'),()=>trade(isGift?'give':sale?'sell':'buy',{item:i,qty,price,b:target.id,wrap,note},()=>{if(!isGift)shelves(type,'',i)}))
+ }
+ }
+ $('#shelfTab').onchange=$('#orderStock').onchange=$('#findStock').oninput=list;list()
+}
+function inbox(){
+ ecoPanel('도착한 선물',mailGifts.map((v,j)=>'<div class="parcel p'+v.wrap+'">'+plate(16)+'<b>'+esc(v.nick)+' · '+marketNames[v.item]+' ×'+v.qty+'</b><p>'+esc(v.note)+'</p>'+eb('receive:'+j,'열어 보기',true)+'</div>').join('')||'아직 도착한 선물이 없어.')
+}
+let steps=[],attempts=[],shiftTimer
+function cafe(){
+ let w=mstate().work
+ if(!w||marketNow()-w.start>900000)return ecoPanel('여우닝 카페','<p>주문 '+prices.orders+'개 · 한 잔에 '+prices.interval+'초 이상</p><p>기본 '+prices.pay+'코인 + 정확한 주문마다 '+prices.bonus+'코인 (최대 '+prices.maxPay+')</p><small>하루 '+prices.softLimit+'회 이후 급여 80% · 근무 제한 15분</small>'+row(eb('start','앞치마 두르기',true)))
+ let menu=w.list[w.index], [name,recipe]=recipes[menu],seq=recipe.split(' '),ready=w.start+(w.index+1)*w.interval*1000
+ let pool=[...new Set([...seq,...recipes[(menu+1)%9][1].split(' '),'컵','접시','우유','쿠키'])].sort()
+ ecoPanel('주문 '+(w.index+1)+' / '+w.list.length,'<div class="order"><canvas width="52" height="52" id="customer"></canvas><div>'+name+' 부탁해요!<p>'+seq.join(' → ')+'</p></div>'+plate(70+menu)+'</div><div class="brew">'+(steps.join(' + ')||'그릇부터 골라 줘')+'</div>'+row(...pool.map((x,i)=>eb('step:'+i,x)))+row(eb('cancel','근무 종료'),eb('serve','전달',true)))
+ const customer=copy(base);customer.p[2]=menu%8;coat(customer,['#ffb7a4','#b9d9d0','#f7dea6'][menu%3]);render($('#customer'),customer,0,0,false,'happy')
+ const give=$('[data-id="econ:serve"]')
+ function tick(){
+ if(!give.isConnected)return clearInterval(shiftTimer)
+ let left=Math.ceil((ready-marketNow())/1000)
+ give.disabled=left>0||steps.length<seq.length
+ give.textContent=left>0?'준비 중 '+left+'초':'손님에게 전달'
+ }
+ clearInterval(shiftTimer);tick();shiftTimer=setInterval(tick,250)
+ refreshShop=(_,i)=>{
+ if(steps.length===seq.length)return
+ attempts.push(pool[i]);if(attempts.length>96)attempts.shift()
+ if(pool[i]!==seq[steps.length]){steps=[];toast('괜찮아! 순서대로 다시 담아 보자.')}
+ else {steps.push(pool[i]);song(440,660)}
+ $('.brew').innerHTML=steps.join(' + ')+(steps.length===seq.length?plate(70+menu):'')
+ $('.brew').animate([{transform:'translateY(-4px)'},{transform:'none'}],{duration:260});tick()
+ }
+}
+function ecoAction(id){
+ const [_,key,arg]=id.split(':'),i=Number(arg)
+ const view=cb=>trade('view',{},cb)
+ if(key==='journal')return view(notebook)
+ if(key==='ledger')return report(true)
+ if(['bag','closet','book','shop','sell','boutique'].includes(key))return view(()=>shelves(key,'',i))
+ if(['see','confirm','step'].includes(key))return refreshShop(key,i)
+ if(key==='use'){
+ dialog.close()
+ if(i===11){openMode('food');eat(11)}
+ else if([7,12,13].includes(i)){bathItem=i;if(save.life.stats[2]>=99.99)return toast('이미 보송보송해!');openMode('wash')}
+ else controls('use'+i)
+ return
+ }
+ if(key==='inbox')return view(inbox)
+ if(key==='give'||key==='friends')return send('list').then(a=>{
+ if(!a)return
+ let list=a.rows.filter(v=>v.kind==='friend')
+ if(key==='friends')return ecoPanel('누구에게 줄까?',list.map(v=>eb('give:'+v.id+':'+i,esc(v.nick))).join('')||'먼저 마을에서 친구를 사귀어 봐!')
+ const friend=list.find(v=>v.id===arg);if(friend)view(()=>shelves('give',friend,+id.split(':')[3]))
+ })
+ if(key==='receive')return trade('receive',{gift:mailGifts[i].op},a=>ecoPanel('선물이 도착했어!','<div class="parcel pop">'+plate(mailGifts[i].item)+marketNames[mailGifts[i].item]+'</div>'+eb('bag','보관함')))
+ if(key==='equip'||key==='open')return trade(key,{item:i||16},()=>shelves(key==='open'?'bag':'closet','',i))
+ if(key==='stamp'||key==='quest'||key==='event')return trade(key,{task:arg},()=>{notebook();$('.stamps').animate([{opacity:.2},{opacity:1}],{duration:500})})
+ if(key==='cafe'){steps=[];attempts=[];return view(cafe)}
+ if(key==='start')return trade('start',{},cafe)
+ if(key==='cancel')return ask('근무 종료','급여 없이 이번 근무를 종료할까?',()=>trade('cancel'))
+ if(key==='serve'){
+ const w=mstate().work
+ return trade('serve',{index:w.index,start:w.start,steps:steps.join(' '),attempts},()=>{steps=[];attempts=[];mstate().work?cafe():dialog.close()})
+ }
+ if(key==='chair'){const h=trip.hero;h.chair=!h.chair;if(h.chair){h.x=[62,130,350,418].sort((a,b)=>Math.abs(h.x-a)-Math.abs(h.x-b))[0];h.y=193;h.dir=0}return}
+ if(key==='cast'&&(!owned(14)||!owned(15)))return toast('여우상점에서 낚싯대와 미끼를 준비해 줘.')
+ if(key==='reel'&&marketNow()<mstate().cast?.bite)return toast('찌가 움직일 때 눌러 줘!')
+ if(key==='cast'||key==='reel'||key==='pick')return trade(key,{item:i||0,start:mstate().cast?.start})
+ if(key==='config')return ecoPanel('경제 관리','<small>buy 구매가 · sell 매입가 (0은 중지) · weights 어종 가중치 · stamps 출석 · jobs 일기 · pay 급여 · respawn 재생 초 · rare 희귀 % · event 이벤트 코인 · bonusItem 7일차 의상 ID</small><textarea id="ecoConfig" rows="9">'+esc(JSON.stringify(prices,null,2))+'</textarea><details><summary>품목 번호</summary>'+marketIDs.map(j=>j+' '+marketNames[j]).join(' · ')+'</details>'+eb('apply','변경 기록 및 적용'))
+ if(key==='apply'){try{let cfg=JSON.parse($('#ecoConfig').value);delete cfg.eventID;return ask('가격표 변경','마을 전체에 적용할까?',()=>trade('config',{cfg},notebook))}catch{return toast('설정 형식을 확인해 줘.')}}
+}
+function ecoNearby(){
+ let h=trip.hero,area=trip.area
+ if(area==='cafe'){
+ if(h.y<=180&&Math.abs(h.x-240)<84)return ['cafe','카페 근무']
+ if(h.chair)return ['chair','일어나기']
+ if([96,384].some(x=>Math.abs(h.x-x)<48)&&h.y>168)return ['chair','테이블 앉기']
+ }
+ if(['shop','boutique'].includes(area)&&h.y<=180)return [area,area==='shop'?'사고팔기':'옷 입어 보기']
+ if(area!=='town')return
+ if(lakeSites[h.ride?.key]?.[3]==='fish'){
+ let cast=mstate().cast,t=marketNow()
+ if(cast?.key===h.ride.key&&cast.bite+8000>t)return ['reel',t>=cast.bite?'입질! 낚아 올리기':'입질 기다리는 중']
+ return ['cast',!owned(14)||!owned(15)?'낚싯대 · 미끼 안내':'낚시하기 ×'+owned(15)]
+ }
+ if(!h.ride)for(let [j,[x,y]] of plots.entries())if(!(mstate().picked[j]>marketNow())&&Math.hypot(h.x-x,h.y-y)<37)return ['pick:'+j,marketNames[32+j%12]+' 줍기']
+}
+function ecoField(w,c,t,add){
+ if(w.area==='cafe')for(let x of [96,384]){
+ c.fillStyle='#795142';c.fillRect(x-21,164,42,21);c.fillStyle='#c6916a';c.fillRect(x-20,165,40,14);c.drawImage(ecoArt(71),x-6,156,12,15)
+ for(let d of [-34,34]){c.fillStyle='#855548';c.fillRect(x+d-10,181,20,17);c.fillStyle='#ebb497';c.fillRect(x+d-9,184,18,8)}
+ }
+ if(w.inside||!member)return
+ const now=marketNow()
+ plots.forEach(([x,y],j)=>{
+ if(mstate().picked[j]>now||Math.abs(w.cam.x+w.vw/2-x)>w.vw/2+16||Math.abs(w.cam.y+w.vh/2-y)>w.vh/2+32)return
+ add(y,()=>{c.drawImage(ecoArt(32+j%12),x-11,y-19,22,22);c.fillStyle='#fff5cb';let dy=y-22+Math.round(Math.sin(t/600+j)*2);c.fillRect(x,dy,5,1);c.fillRect(x+2,dy-2,1,5)})
+ })
+ for(let key of ['pier','shore','bridgeFish']){
+ let [x,y]=lakeSites[key]
+ for(let dx of [-18,18]){c.fillStyle='#795142';c.fillRect(x+dx-11,y-5,22,10);c.fillStyle='#d29868';c.fillRect(x+dx-10,y-4,20,5)}
+ c.drawImage(ecoArt(14),x-10,y-17,20,20)
+ }
+}
+function ecoEffects(c,a,x,y,t){
+ const now=marketNow(),cast=a===trip.hero?mstate().cast:a.cast
+ if(a.working)c.drawImage(ecoArt(71),x+10,y-24+Math.round(Math.sin(t/160)*2),18,18)
+ if(cast&&cast.key===a.ride?.key&&now<cast.bite+8000){
+ const active=now>cast.bite,dy=cast.key==='shore'?65:26
+ const u=Math.min(1,Math.max(0,(now-cast.start)/600)),v=cast.key==='pier'?65:48
+ const X=x+v*u,Y=y+dy*u-35*Math.sin(Math.PI*u)+(active?Math.sin(t/82)*4:Math.sin(t/380))
+ c.save();c.strokeStyle='#694743';c.lineWidth=2;c.beginPath();c.moveTo(x+9,y-12);c.lineTo(x+29,y-40);c.stroke()
+ c.lineWidth=1;c.strokeStyle='#fff7da';c.lineTo(X,Y);c.stroke()
+ c.fillStyle='#e46d59';c.fillRect(X-2,Y-6,5,7);c.fillStyle='#fff6d6';c.fillRect(X-2,Y-3,5,2);c.fillRect(X-7,Y+1,15,1)
+ if(active){c.font='bold 15px sans-serif';c.fillText('!',X,Y-9)}
+ c.restore()
+ }
+ if(a.fx?.until>now)c.drawImage(ecoArt(a.fx.i),x-14,y-68-Math.sin(Math.min(1,(a.fx.until-now)/2300)*Math.PI)*10,28,28)
+}
+
 const parts='몸체 얼굴 귀 눈 코 입 수염 볼터치 무늬 꼬리 털 액세서리 색상'.split(' ')
 const styles=[
 '기본형 통통형 동글동글형 복실복실형 길쭉한 작은체형',
@@ -567,7 +1149,9 @@ function render(canvas,a,dir=0,t=0,walk=false,mood='',focus=-1){
  if(p[11]===4)stamp(z-4,y-4,['....o....','...o#o...','...o#o...','ooo###ooo','o#######o','.o#####o.','..o###o..','.o##o##o.','.ooo.ooo.'],{o:O,'#':A})
  if(p[11]===5){shape(x+5,Math.min(y+20,44),[1,1,1,1,1,1],A);shape(x,y+19,[7,8,7],A)}
  if(p[11]===6)shape(x,y-6,[3,5,6,6,6,6,8,8],A,(i,j)=>j===4?W:null)
+ if(a.wear?.length)ecoWear(canvas,a,dir,t,walk,mood)
 }
+
 
 </script><script>
 const balance={
@@ -641,9 +1225,14 @@ function careEvent(l,key,i,now=Date.now()){
  switch(key){
  case 'sleep':if(!l.bag[10])return false
  l.sleeping=true;l.sleepStart=now;l.restPaid=false;l.restGain=0;return true
- case 'feed':if(!balance.foods[i]||!l.bag[i]||l.stats[0]>=balance.full)return false
+ case 'feed':if(!Number.isInteger(i)||i<0||i>6||!balance.foods[i]||!l.bag[i]||l.stats[0]>=balance.full)return false
  l.bag[i]--;l.stats[0]=bounded(l.stats[0]+balance.foods[i]);break
- case 'bath':if(!l.bag[7]||l.stats[2]>=99.99)return false
+ case 'meal':if(!l.market?.items?.[11]||l.stats[0]>=balance.full)return false
+ l.market.items[11]--;l.stats[0]=bounded(l.stats[0]+30);key='feed';break
+ case 'bath':if([12,13].includes(i)){
+ if(!l.market?.items?.[i]||l.stats[2]>=99.99)return false
+ l.market.items[i]--;l.stats[2]=bounded(l.stats[2]+(i===12?70:90));break}
+ if(!l.bag[7]||l.stats[2]>=99.99)return false
  l.bag[7]--;l.stats[2]=bounded(l.stats[2]+balance.wash);break
  case 'ball':if(!l.bag[8])return false;break
  case 'toy':if(!l.bag[9])return false;break
@@ -652,6 +1241,7 @@ function careEvent(l,key,i,now=Date.now()){
  }
  return reward(l,key,now)
 }
+
 
 </script><script>
 // Compact pixel plates. Each character is a palette index.
@@ -701,6 +1291,7 @@ function furniture(type){
  for(let x of [12,24,36,48]){line(x,12,3,1,bath?'u':'w');line(x+1,11,1,3,bath?'u':'w')}
  return '<img draggable="false" class="furniture '+type+'" alt="" src="'+cv.toDataURL()+'">'
 }
+
 
 </script><script>
 const $=s=>document.querySelector(s),game=$('#game'),dialog=$('dialog'),copy=structuredClone
@@ -841,6 +1432,13 @@ async function readFile(file){
  }catch{toast('올바른 여우닝 저장 파일을 골라 줘.')}
 }
 function action(id){
+ if(!id)return
+ if(id.startsWith('econ:'))return ecoAction(id)
+ if(member&&save?.life.gift&&screen==='home'&&!locked&&!mode){
+ if(id==='wallet')return ecoAction('econ:journal')
+ if(id==='bag')return ecoAction('econ:bag')
+ }
+ if(id==='wash')bathItem=7
  if(onlineAction(id)||walkAction(id)||controls(id))return
  if(id.startsWith('cat')){cat=+id.slice(3);refresh();$('#choices').scrollTop=0;$('nav').scrollLeft+=$('nav .on').getBoundingClientRect().left-$('nav').getBoundingClientRect().left-$('nav').clientWidth/2+28;return}
  if(id.startsWith('pick'))return change(()=>pet.p[cat]=+id.slice(4))
@@ -911,6 +1509,7 @@ game.addEventListener('wheel',e=>{
  if(nav&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();nav.scrollLeft+=e.deltaY}
 },{passive:false})
 
+
 </script><script>
 let mode='',choice=-1,drag=null,bathStep=0,progress=0,tool=false,locked=false,session=0,bagTab=0,nextHint=0,catching=false
 const clock=()=>performance.now()
@@ -936,7 +1535,7 @@ function mountRoom(){
  advance(save.life,Date.now())
  if(!commit(save)){title();toast('저장 공간을 확인해 줘.');return}
  const l=save.life
- show('home','<header>'+btn('details','<span>'+save.name+'</span><b id="level"></b>','identity')+btn('wallet',pic(14)+'<span id="coins"></span>','wallet','여우코인 기록')+soundBtn()+btn('settings',icons.gear,'round','설정')+'</header><div class="meters">'+statNames.map((s,j)=>btn('details',pic(statIcons[j])+'<span><b></b></span>','meter',s)).join('')+'</div><div id="scene"></div>'+btn('outside','','door','현관문 열기')+'<div id="animal">'+sprite()+'</div><div id="above"></div><section id="sheet"></section><div class="dock">'+[['food',0,'먹이'],['wash',21,'목욕'],['bed',13,'수면'],['games',8,'놀이'],['bag',15,'보관함'],['edit',16,'꾸미기']].map(([id,i,label])=>btn(id,pic(i)+label)).join('')+btn('outside',houseIcon+'마을 나가기','villageBtn')+'</div>')
+ show('home','<header>'+btn('details','<span>'+save.name+'</span><b id="level"></b>','identity')+btn('wallet',pic(14)+'<span id="coins"></span>','wallet',member?'생활 수첩 · 출석과 일기':'여우코인 기록')+soundBtn()+btn('settings',icons.gear,'round','설정')+'</header><div class="meters">'+statNames.map((s,j)=>btn('details',pic(statIcons[j])+'<span><b></b></span>','meter',s)).join('')+'</div><div id="scene"></div>'+btn('outside','','door','현관문 열기')+'<div id="animal">'+sprite()+'</div><div id="above"></div><section id="sheet"></section><div class="dock">'+[['food',0,'먹이'],['wash',21,'목욕'],['bed',13,'수면'],['games',8,'놀이'],['bag',15,'보관함'],['edit',16,'꾸미기']].map(([id,i,label])=>btn(id,pic(i)+label)).join('')+btn('outside',houseIcon+'마을 나가기','villageBtn')+'</div>')
  hud()
  if(!l.gift){
  if(act('gift')){openMode('gift');song(659,784,988,1318)}else{title();toast('입주 선물을 저장하지 못했어. 다시 시도해 줘.')}
@@ -991,12 +1590,12 @@ function foodList(){
 }
 function feel(type,ms=1500){mood=type;until=clock()+ms;last=clock();angle=0}
 function eat(i){
- if(locked||i<0||!save.life.bag[i])return
+ if(locked||i<0||!owned(i))return
  if(save.life.stats[0]>=balance.full){feel('pout');toast('배가 빵빵해! 조금 있다 먹을래.');return}
  locked=true
- if(!act('feed',i)){locked=false;return}
+ if(!act(i===11?'meal':'feed',i)){locked=false;return}
  choice=-1;foodList();feel('chew',1320)
- $('#animal').insertAdjacentHTML('beforeend',pic(i,'bite'))
+ $('#animal').insertAdjacentHTML('beforeend',i===11?plate(i).replace('econIcon','px bite'):pic(i,'bite'))
  for(let j=0;j<3;j++)later(()=>song(415+j*60,620+j*45),j*390)
  later(()=>{$('.bite')?.remove();locked=false;react('happy',true);toast('냠냠! 포만감 '+Math.round(save.life.stats[0]))},1330)
 }
@@ -1007,8 +1606,8 @@ function startWash(){
  washTools()
 }
 function washTools(){
- let labels=['비누','물로 헹구기','수건']
- panel(tool?['몸에 거품을 내 줘','거품 위를 쓸어 줘','보송하게 닦아 줘'][bathStep]:labels[bathStep]+' 선택하기','<div class="washBar"><b></b></div><div class="row">'+labels.map((s,i)=>'<button data-id="washTool" '+(i===bathStep?'':'disabled')+' class="'+(tool&&bathStep===i?'on':'')+'">'+pic([7,17,18][i])+s+'</button>').join('')+'</div>')
+ let labels=[marketNames[bathItem],'물로 헹구기','수건']
+ panel(tool?['몸에 거품을 내 줘','거품 위를 쓸어 줘','보송하게 닦아 줘'][bathStep]:labels[bathStep]+' 선택하기','<div class="washBar"><b></b></div><div class="row">'+labels.map((s,i)=>'<button data-id="washTool" '+(i===bathStep?'':'disabled')+' class="'+(tool&&bathStep===i?'on':'')+'">'+(i===0&&bathItem!==7?plate(bathItem):pic([7,17,18][i]))+s+'</button>').join('')+'</div>')
  $('.washBar b').style.width=(bathStep*100/3)+'%'
 }
 let lastBubble=0
@@ -1033,7 +1632,7 @@ function rub(x,y,dist,dt){
  bathStep++;progress=0;tool=false;drag=null;song(660,880)
  if(bathStep<3)return washTools()
  locked=true
- if(act('bath')){feel('wiggle');panel('반짝반짝! 목욕 끝','',false);later(()=>{openMode('');react('happy',true);jump()},900)}
+ if(act('bath',bathItem)){feel('wiggle');panel('반짝반짝! 목욕 끝','',false);later(()=>{openMode('');react('happy',true);jump()},900)}
  else openMode('')
 }
 function bedroom(start){
@@ -1060,6 +1659,7 @@ function controls(id){
  id=['wash','ball','toy','bed'][i-7]
  }
  if(id==='washTool'){tool=true;washTools();return true}
+ if(id==='wash')bathItem=7
  if(id==='wash'&&(!save.life.bag[7]||save.life.stats[2]>=99.99)){toast(save.life.bag[7]?'이미 보송보송해!':'비누가 없어. 보관함에서 보충해 줘.');return true}
  if(id==='bed'){if(act('sleep'))bedroom(true);return true}
  if(['food','games','wash','bag','stroke','ball','toy'].includes(id)){
@@ -1164,17 +1764,19 @@ window.addEventListener('storage',e=>{
  }
 })
 
+
 </script><script>
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
 const village={
- home:['나의 집',149,216],town:['여운 광장',493,365],shop:['여우상점',375,216],cafe:['여우닝 카페',607,216],arcade:['여우 오락실',850,216],pond:['달빛 연못',236,414],forest:['비밀의 숲',842,398],
+ home:['나의 집',149,216],town:['여운 광장',493,365],shop:['여우상점',375,216],cafe:['여우닝 카페',607,216],arcade:['여우 오락실',850,216],boutique:['여우 부티크',1100,216],pond:['달빛 연못',236,414],forest:['비밀의 숲',842,398],
  blossom:['벚꽃 언덕',425,790],garden:['피크닉 정원',755,795],lake:['여운 호수',964,576],bridge:['달빛 다리',1565,582],stars:['별빛 언덕',1378,237],isle:['비밀의 섬',1330,588]
 }
-const doors=['home','shop','cafe','arcade'],benches=[342,635]
+const doors=['home','shop','cafe','arcade','boutique'],benches=[342,635]
 function mapEntry(area='home',x=area==='home'?50:240,y=area==='home'?66:185,dir=0){return {area,inside:area!=='town',x,y,dir,visited:[area]}}
 function travelValid(p){return !!p&&[...doors,'town'].includes(p.area)&&[p.x,p.y].every(Number.isFinite)&&[0,1,2,3].includes(p.dir)&&Array.isArray(p.visited)&&p.visited.every(i=>Object.hasOwn(village,i))}
 const trees=[[717,426],[745,355],[805,324],[915,365],[954,330],[955,416],[920,497],[765,475],[701,495],[55,95],[948,92]]
 const lakeSites={
+ pier:[995,575,2,'fish'],bridgeFish:[1565,552,2,'fish'],shore:[1190,333,2,'fish'],
  terrace:[542,251,1,'chair'],tea:[622,251,1,'chair'],fern:[820,428,1,'chair'],leaf:[900,428,1,'chair'],
  plaza:[342,353,2,'bench'],grove:[635,353,2,'bench'],
  swing:[312,726,1,'swing'],pink:[475,748,2,'bench'],picnic:[765,724,4,'mat'],
@@ -1182,7 +1784,7 @@ const lakeSites={
  camp:[1370,564,2,'bench'],scope:[1390,201,1,'scope'],hill:[1510,201,2,'bench']
 }
 const landings=[[974,575,1047],[1281,575,1220]]
-const saplings=[[216,693],[129,781],[220,654],[593,852],[852,648],[881,835],[1105,165],[1644,219],[1736,352],[1685,798],[1342,539],[676,637],[1420,890],[95,625],[565,655],[1222,156],[61,883],[1706,163]]
+const saplings=[[216,693],[129,781],[220,654],[593,852],[852,648],[881,835],[1022,282],[1644,219],[1736,352],[1685,798],[1342,539],[676,637],[1420,890],[95,625],[565,655],[1222,156],[61,883],[1706,163]]
 const lakeDist=(x,y)=>Math.hypot((x-1360)/370,(y-575)/255)
 const onIsland=(x,y)=>Math.hypot((x-1340)/90,(y-575)/67)<.93
 const canBoat=(x,y)=>lakeDist(x,y)<.915&&Math.hypot((x-1340)/114,(y-575)/81)>1
@@ -1197,7 +1799,7 @@ const propsMap=[
  ...groves.map(([x,y],i)=>['tree',x,y,i===blossomTree?18:12,8,i]),
  ...lamps.map(([x,y])=>['lamp',x,y,6,4]),
  ...doors.map((k,i)=>['house',village[k][1],210,91,50,i]),
- ...Object.entries(lakeSites).map(([id,[x,y,n,k]])=>[k,x,y,k==='mat'?0:k==='bench'?37:14,k==='mat'?0:9,id]),
+ ...Object.entries(lakeSites).filter(([,v])=>v[3]!=='fish').map(([id,[x,y,n,k]])=>[k,x,y,k==='mat'?0:k==='bench'?37:14,k==='mat'?0:9,id]),
  ['table',582,253,26,10],['table',860,430,25,9],['sign',479,465,10,7],
  ['flowerbed',333,313,36,10],['flowerbed',647,313,36,10],
  ['flowerbed',479,489,38,8],['flowerbed',113,264,36,10],['flowerbed',804,258,36,10]
@@ -1264,9 +1866,11 @@ function route(a,b,inside=false){
  return path
 }
 
+
 </script><script>
 // Town facade sprites. All dimensions are world pixels. Origin is the upper left.
 function vintageHouse(c,index){
+ if(index===4)return ecoFacade(c)
  const home=index===0,shop=index===1,cafe=index===2,arcade=index===3
  const ink='#51434a',dark='#684f4b',wood='#956c56',oak='#be8e68',honey='#e1b379',
        ivory='#fff0ca',plaster='#efdabb',shade='#c1a48c',pane='#53636a',sun='#ffda89'
@@ -1427,6 +2031,7 @@ function vintageHouse(c,index){
   planter(6,151,25);planter(185,151,25)
  }
 }
+
 
 </script><script>
 // Draw a prop with its ground contact at (0,0), in whole world pixels.
@@ -1629,6 +2234,7 @@ function vintageProp(c,kind){
  }
 }
 
+
 </script><script>
 // Native 480 × 270 interior plane. All coordinates are whole texels.
 const roomArtCache = new Map()
@@ -1802,9 +2408,11 @@ function vintageRoom(area){
   for(let i=0;i<5;i++)box(x-4-i*2,28+i*2,10+4*i,2,i===4?ink:leaf)
   pill(x-4,38,10,5,butter,1);box(x-2,38,6,3,paper)
  }
+ ecoRoom(canvas.getContext("2d"),area)
  roomArtCache.set(area,canvas)
  return canvas
 }
+
 
 </script><script>
 // Atlas contains paired wood and foliage planes in the same world pixel grid.
@@ -1880,7 +2488,7 @@ const landscape=(()=>{
  if(i===5){box(c,7,4,1,3,P.cream);box(c,6,5,3,1,P.cream)}
  })
  }
- const roads=[[149,202,149,264],[375,204,375,258],[607,204,607,257],[850,204,850,253],[50,249,1030,249],[1030,249,1160,300],[1160,300,1600,298],[1600,298,1747,390],[1747,390,1750,729],[1750,729,1560,874],[1560,874,1240,874],[1240,874,945,782],[945,782,942,576],[942,576,994,575],[1375,300,1380,180],[481,251,485,408],[486,398,366,395],[366,395,238,416],[485,398,732,397],[732,397,802,452],[802,452,895,457],[535,396,534,499],[534,499,479,505],[479,505,478,573],[478,573,420,666],[420,666,420,810],[420,810,198,785],[420,810,944,782],[779,436,789,547],[789,547,755,787]]
+ const roads=[[1100,203,1100,280],[149,202,149,264],[375,204,375,258],[607,204,607,257],[850,204,850,253],[50,249,1030,249],[1030,249,1160,300],[1160,300,1600,298],[1600,298,1747,390],[1747,390,1750,729],[1750,729,1560,874],[1560,874,1240,874],[1240,874,945,782],[945,782,942,576],[942,576,994,575],[1375,300,1380,180],[481,251,485,408],[486,398,366,395],[366,395,238,416],[485,398,732,397],[732,397,802,452],[802,452,895,457],[535,396,534,499],[534,499,479,505],[479,505,478,573],[478,573,420,666],[420,666,420,810],[420,810,198,785],[420,810,944,782],[779,436,789,547],[789,547,755,787]]
  function terrain(cx,cy){
  let key=cx+cy*32
  if(chunks.has(key))return chunks.get(key)
@@ -2096,6 +2704,7 @@ const landscape=(()=>{
 })()
 const pixelGround=landscape.ground
 
+
 </script><script>
 function swingPoint(t){let a=Math.sin((t+(trip.timeBase||0))/810)*.21;return [312+130*Math.sin(a),596+130*Math.cos(a)]}
 function zoneName(h){
@@ -2110,9 +2719,11 @@ function seatOffer(h){
  let r=h.ride
  if(r?.boat)return berth(r.x,r.y)>=0?['off','배에서 내리기']:['hint',r.slot?'동승 중 · 선착장 안내':'선착장 안내']
  if(r)return ['off',r.key==='scope'?'관측 끝내기':'일어나기']
+ if(member)for(let k of ['pier','bridgeFish','shore']){let [x,y]=lakeSites[k];if((k!=='pier'||h.x>=984)&&Math.hypot(h.x-x,h.y-y)<29)return ['use','낚시 자리 앉기',k]}
  for(let [i,[x,y]] of landings.entries())if(Math.hypot(h.x-x,h.y-y)<52)return ['board','보트 타기',i]
  let found=Object.entries(lakeSites).map(([k,[x,y,,type]])=>[k,type,Math.hypot(h.x-x,h.y-y)]).sort((a,b)=>a[2]-b[2])[0]
  if(found[2]<(found[1]==='mat'?65:49)){
+ if(found[1]==='fish')return
  let count=0
  for(let p of trip.actors.values())if(p.ride?.key===found[0])count++
  return ['use',({chair:'의자에 앉기',bench:'벤치에 앉기',swing:'그네 타기',mat:'피크닉 즐기기',scope:'별 관측하기'})[found[1]]+(count?' ('+count+'/'+lakeSites[found[0]][2]+')':''),found[0]]}
@@ -2165,6 +2776,7 @@ function paintActors(w,c,t,dt){
  let boats=new Set(),actors=[...w.actors.values()]
  actors.sort((a,b)=>(a.ride?.slot||0)-(b.ride?.slot||0))
  let vessels=new Map(),layers=[],add=(y,paint)=>layers.push({y,paint})
+ ecoField(w,c,t,add)
  for(let a of actors){
  let [x,y]=ridePosition(a,t)
  if(a.ride?.boat){
@@ -2189,8 +2801,9 @@ function paintActors(w,c,t,dt){
  let x=a.dx,y=a.dy,size=w.inside?85:a.ride?.boat?46:a.ride?.key==='picnic'?51:60
  if(x<w.cam.x-40||x>w.cam.x+w.vw+40||y<w.cam.y||y>w.cam.y+w.vh+90)return
  if(!a.ride)landscape.blob(c,x,y,Math.round(size*.3),3,'#3a443b42')
- y-=pose(a,t,!!a.ride)
+ y-=pose(a,t,!!a.ride||a.chair)
  c.imageSmoothingEnabled=false;c.drawImage(a.canvas,x-size/2,y-size*.94,size,size)
+ ecoEffects(c,a,x,y,t)
  if(a.pose==='13'||a.pose==='2'||a.pose==='12'||a.pose==='4'||a.pose==='1'){
  c.fillStyle=({'13':'#ffae28','2':'#f46078','12':'#8770be','4':'#629adb','1':'#f5aa49'})[a.pose]
  c.font='bold 13px sans-serif';c.strokeStyle='#fffde9';c.lineWidth=2
@@ -2242,6 +2855,7 @@ function photoAction(id){
  }else return false
  return true
 }
+
 
 </script><script>
 const houseIcon=svg('<path d="M2 11 12 3l10 8M5 10v11h5v-7h4v7h5V10"/>')
@@ -2382,8 +2996,8 @@ function touchTown(e){
  if(trip.photo)return
  if(touchPeer(x,y))return
  if(inside&&area!=="visit"&&y<132){
-  let hints={shop:['갓 딴 딸기 향이 솔솔!','딸랑, 오늘도 어서 와!','폭신한 곰 인형이야.'],cafe:['따뜻한 찻잔이야.','딸기 케이크가 한가득이야!','보글보글, 우유 거품이 올라와.'],arcade:['집게가 인형 귀를 살짝 스쳤어!','삐빅! 별이 반짝였어.','달그락, 구슬이 굴러가!']}
-  spark(x,y);song(...({shop:[784,1047],cafe:[523,659,784],arcade:[988,523,1318,1047]})[area]);notifyWalk(hints[area][Math.floor(x/161)]);return
+  let hints={boutique:['머리 장식이 가득해!','부티크에 어서 와!','카운터에서 입어 봐!'],shop:['갓 딴 딸기 향이 솔솔!','딸랑, 오늘도 어서 와!','폭신한 곰 인형이야.'],cafe:['따뜻한 찻잔이야.','딸기 케이크가 한가득이야!','보글보글, 우유 거품이 올라와.'],arcade:['집게가 인형 귀를 살짝 스쳤어!','삐빅! 별이 반짝였어.','달그락, 구슬이 굴러가!']}
+  spark(x,y);song(...({boutique:[659,988],shop:[784,1047],cafe:[523,659,784],arcade:[988,523,1318,1047]})[area]);notifyWalk(hints[area][Math.floor(x/161)]);return
  }
  if(!inside){
   if(Math.abs(x-480)<31&&y>405&&y<481)return choosePlace()
@@ -2411,7 +3025,7 @@ function track(k){
  if(h.ride?.boat)h=h.ride
  else if(h.ride){
   const [x,y,,kind]=lakeSites[h.ride.key], [dx,dy]=seatOffset(kind,h.ride.slot)
-  h={x:x+dx,y:y+dy}
+  h={x,y}
  }
  if(inside){
  let full=Math.max(480,270*game.clientWidth/game.clientHeight)
@@ -2419,7 +3033,7 @@ function track(k){
  cam.y=clamp(h.y-vh*.71,0,Math.max(0,full*game.clientHeight/game.clientWidth-vh));return
  }
  cam.x+=(clamp(h.x-vw/2,0,1800-vw)-cam.x)*k
- cam.y+=(clamp(h.y-vh*.69,0,940-vh)-cam.y)*k
+ cam.y+=(clamp(h.y-vh*(trip.hero.ride?.58:.69),0,940-vh)-cam.y)*k
 }
 function strideTown(t,dt){
  let w=trip,h=w.hero,[x,y]=w.joy
@@ -2435,7 +3049,7 @@ function strideTown(t,dt){
  }
  let n=Math.hypot(x,y),s=dt*(w.inside?.127:.17),was=h.moving,prevX=h.x,prevY=h.y
  if(n){
-  w.path=[];w.seat=0
+  w.path=[];w.seat=0;h.chair=false
   for(let i=0;i<5;i++){
    let a=h.x+x/n*s/5,b=h.y+y/n*s/5
    if(openTile(a,h.y,w.inside))h.x=a
@@ -2472,11 +3086,13 @@ function walkFrame(t,dt){
   for(let i=-1;i<=1;i++){let x=p.x+i*16*k,y=p.y-k*(30-i*i*10);c.strokeText('✦',x,y);c.fillText('✦',x,y)}
  }
  let label=offer()[1]||''
- if(w.label!==label){$('#prompt').innerHTML=label?btn('near',label,'enter'):'';w.label=label}
+ const extra=member&&!host?ecoNearby():null,key=label+(extra?.join()||'')
+ if(w.label!==key){$('#prompt').innerHTML=(extra?eb(extra[0],extra[1],true):'')+(label?btn('near',label,'enter'):'');w.label=key}
  let r=region()
  if(r!==w.region){$('#region').textContent=r==='visit'?'함께하는 집':village[r][0];w.region=r;if(r==='forest')song(1047,1318,1175)}
  if(w.until&&t>w.until){$('#guide').textContent='';w.until=0}
 }
+
 
 </script><script>
 const controlID=sessionStorage.getItem('village:control')||crypto.randomUUID(),appNonce=crypto.randomUUID()
@@ -2649,7 +3265,7 @@ function cloudSave(d,event,i,transfer=false){
  queue.push(op);flush();return true
 }
 async function flush(){
- if(sending||!member||!queue.length||restoring)return
+ if(marketBusy||sending||!member||!queue.length||restoring)return
  let s=serial;sending=true
  try{
  while(queue.length&&member&&s===serial&&!restoring){
@@ -2673,6 +3289,7 @@ function onlineBar(){
  if(!member){$('.walkTop').insertAdjacentHTML('beforeend',btn('settings',icons.gear,'round','설정'));return}
  let bar=$('.walkTop')
  if(trip.area==='visit')bar.firstChild.disabled=true
+ else bar.insertAdjacentHTML('beforeend','<button id="cashBar" aria-label="생활 수첩" data-id="econ:journal">'+walletText()+'</button>')
  bar.insertAdjacentHTML('beforeend',B('people',pic(11),'round people')+B('mail','✉','round mailbox')+btn('settings',icons.gear,'round','설정'))
  $('.people').setAttribute('aria-label','친구와 주민');$('.mailbox').setAttribute('aria-label','알림함')
  bar.firstChild.after(document.createElement('span'))
@@ -2683,11 +3300,12 @@ function onlineBar(){
 const moods=['안녕','손 흔들기','하트','웃기','울기','부끄러움','놀라기','삐지기','춤추기','통통 뛰기','박수','앉기','잠자기','반짝이']
 function pose(a,t,seated){
  let w=a===trip.hero,e=w?(t<emoUntil?myEmo:''):a.emotion
+ if(!e&&a.fx?.until>marketNow())e="3"
  a.pose=e
  let m=['hello','wave','love','happy','cry','love','puff','pout','wiggle','spark','clap','sit','sleep','spark'][e]
  if(!a.drawn||t-a.drawn>=60||a.facing!==a.dir){
  render(a.canvas,a.pet,m&&!a.moving?0:a.dir,t,a.moving||e==='8',m||((seated||a.sit)?'sit':''))
- if(a.crown===undefined||a.facing!==a.dir||a.crownPet!==JSON.stringify(a.pet.p)){let pixels=a.canvas.getContext("2d").getImageData(0,0,52,52).data;let j=3;while(j<pixels.length&&!pixels[j])j+=4;a.crown=Math.floor(j/208);a.crownPet=JSON.stringify(a.pet.p)}
+ if(a.crown===undefined||a.facing!==a.dir||a.crownPet!==JSON.stringify([a.pet.p,a.pet.wear])){let pixels=a.canvas.getContext("2d").getImageData(0,0,52,52).data;let j=3;while(j<pixels.length&&!pixels[j])j+=4;a.crown=Math.floor(j/208);a.crownPet=JSON.stringify([a.pet.p,a.pet.wear])}
  a.drawn=t;a.facing=a.dir
  }
  return ['0','3','6','8','9','10'].includes(e)?Math.abs(Math.sin(t/115))*(e==='9'?12:5):0
@@ -2728,7 +3346,7 @@ async function poll(){
  let r=w.hero.ride
  Object.assign(m,{use:w.pending,bx:r?.x,by:r?.y,trip:r?.trip})
  }
- m.control=controlID
+ m.control=controlID;m.chair=!!w?.hero?.chair
  let a=await rpc('sync',{m,since,known})
  if(!member||s!==serial||restoring)return
  if(a.inUse){if(walk&&w===trip){w.pending='';peers([]);statusLine('다른 창에서 탑승 중')}return}
@@ -2742,7 +3360,7 @@ async function poll(){
  return
  }
  if(screen==="walk"&&walk&&w===trip){lastZone=a.z;
- rideSync(w,a,m);peers(a.players)
+ clockDiff=a.now-Date.now();Object.assign(w.hero,{working:a.self?.working,fx:a.self?.fx});rideSync(w,a,m);peers(a.players)
  syncChat(a)
  statusLine(a.ch+'채널 · '+a.total+'명')
  }
@@ -2771,7 +3389,7 @@ async function sendCard(b){
  let v=await send('card',{b});if(!v)return
  form(esc(v.nick),portrait(v)+'<p>'+esc(v.bio||'반가워!')+'</p><small>'+(v.online?'접속 중':'오프라인 또는 비공개')+(v.pet?' · Lv.'+v.level+' · '+dateShort(v.born)+' 입주 · '+(dayKey(Date.now())-dayKey(v.born)+1)+'일째 · 장식 '+styles[11][v.pet.p[11]]:'')+'</small>'+
  (v.waiting?row(B('admit:'+b,'방문 수락','on'),B('reject:'+b,'거절')):'')+
- (v.kind==='friend'?row(B('remove:'+b,'친구 삭제'),v.channel?B('channel:'+v.channel,'같은 채널로'):''):v.kind==='pending'?row(v.out?'':B('accept:'+b,'친구 수락','on'),B('remove:'+b,v.out?'신청 취소':'거절')):B('friend:'+b,'친구 신청'))+
+ (v.kind==='friend'?row(save&&!host?eb('give:'+b,'선물하기'):'',B('remove:'+b,'친구 삭제'),v.channel?B('channel:'+v.channel,'같은 채널로'):''):v.kind==='pending'?row(v.out?'':B('accept:'+b,'친구 수락','on'),B('remove:'+b,v.out?'신청 취소':'거절')):B('friend:'+b,'친구 신청'))+
  (screen==='walk'?row(B('whisper:'+b,'귓속말'),trip.actors.has(b)?B('mood:0:'+b,'인사')+B('mood:2:'+b,'하트'):''):'')+
  (save&&!host?B('visit:'+b,'집 방문 신청'):'')+row(B('block:'+b,'차단하기'),B('report:'+b,'신고하기')))
  drawPortraits([v])
@@ -2783,11 +3401,11 @@ function myCard(){
 const types={local:'일반',all:'마을',dm:'귓속말'}
 async function mail(){
  let a=await send('mail');if(!a)return
- form('알림함',a.mail.map(m=>B('read:'+m.a+':'+m.id+':'+(m.body==='귓속말'?'dm':m.body.startsWith('공지')?'notice':'card'),(m.seen?'':'● ')+esc(m.nick||'주민')+' · '+esc(m.body))).join('')||'<p>새로운 소식이 없어.</p>')
+ form('알림함',(save&&!host?eb('inbox','받은 선물 열기'):'')+a.mail.map(m=>B('read:'+m.a+':'+m.id+':'+(m.body==='귓속말'?'dm':m.body.startsWith('공지')?'notice':'card'),(m.seen?'':'● ')+esc(m.nick||'주민')+' · '+esc(m.body))).join('')||'<p>새로운 소식이 없어.</p>')
 }
 async function adminPanel(values={}){
  let a=await send('admin',values);if(!a)return
- form('마을 관리','<small>채널 인원 '+a.counts.join(' / ')+'</small>'+field('notice','전체 공지','text',140)+B('mod:announce','공지 보내기')+field('filter','회원 검색')+a.users.map(v=>'<details><summary>'+esc(v.nick)+' · '+(v.ban>Date.now()?'정지':v.mute>Date.now()?'채팅 제한':'정상')+'</summary><small>가입 '+dateShort(v.created)+' · 마지막 접속 '+dateShort(v.seen)+'</small>'+row(...['mute','ban','restore','clear'].map((k,i)=>B('mod:'+k+':'+v.id,['채팅 제한 1일','정지 1일','해제','소개 삭제'][i])))+'</details>').join('')+'<h3>신고 및 조치 기록</h3>'+a.log.map(v=>'<p>'+dateShort(v.at)+' · '+esc(v.nick)+' · '+esc(v.body)+'</p>').join(''))
+ form('마을 관리',(save?eb('journal','생활 수첩 · 경제 관리'):'')+'<small>채널 인원 '+a.counts.join(' / ')+'</small>'+field('notice','전체 공지','text',140)+B('mod:announce','공지 보내기')+field('filter','회원 검색')+a.users.map(v=>'<details><summary>'+esc(v.nick)+' · '+(v.ban>Date.now()?'정지':v.mute>Date.now()?'채팅 제한':'정상')+'</summary><small>가입 '+dateShort(v.created)+' · 마지막 접속 '+dateShort(v.seen)+'</small>'+row(...['mute','ban','restore','clear'].map((k,i)=>B('mod:'+k+':'+v.id,['채팅 제한 1일','정지 1일','해제','소개 삭제'][i])))+'</details>').join('')+'<h3>신고 및 조치 기록</h3>'+a.log.map(v=>'<p>'+dateShort(v.at)+' · '+esc(v.nick)+' · '+esc(v.body)+'</p>').join(''))
  $('#vfilter').oninput=()=>dialog.querySelectorAll('details').forEach(el=>el.hidden=!el.textContent.includes(val('filter')))
 }
 function onlineAction(key){
@@ -2851,6 +3469,7 @@ async function handleUI(k,b,n,kind){
  if(k==='block')purgeChat([...ignored,b])
  toast(({friend:'친구 신청을 보냈어!',visit:'방문 신청을 보냈어!',accept:'친구가 됐어!',block:'차단했어.'})[k]||'처리했어.')
 }
+
 
 </script><script>
 const studio='https://yeoun-studio.g7mk4qk5rh.chatgpt.site',backToLogin=studio+'/?village=1#crew'
@@ -2945,6 +3564,7 @@ document.addEventListener('visibilitychange',()=>{
  }else resumeSession()
 })
 window.addEventListener('online',()=>{if(restoring)resumeSession()})
+
 
 </script><script>
 const chatIcon=svg('<path fill="#ffe1c3" d="M3 5Q3 3 6 3H18Q21 3 21 6V14Q21 17 18 17H11L6 21V17Q3 17 3 14Z"/><path d="M8 10h.1m4 0h.1m4 0h.1"/>')
@@ -3155,5 +3775,6 @@ function drawSpeech(c,t){
  }
  c.restore()
 }
+
 
 </script></body></html>
