@@ -467,6 +467,65 @@ dialog:has(.market) h2{margin:2px auto 12px;font-size:20px}
 #cashBar{display:flex;align-items:center;gap:2px;min-width:0}
 @media(max-height:450px){.market{gap:6px}.market .order p{margin:2px}#cashBar img{width:17px;height:17px}.market :is(button,select){font-size:13px}.order{padding:1px}.order canvas,.order img{width:48px;height:48px}}
 @media(max-width:670px){#cashBar img{display:none}.shelf{grid-template-columns:1fr 1fr}.stamps{grid-template-columns:repeat(4,1fr)}}
+
+dialog:has(#brewRoom){position:fixed;inset:0;margin:0;border:0;border-radius:0;box-shadow:none;max-width:none;max-height:none;width:100vw;width:100dvw;height:100vh;height:100dvh;padding:0;overflow:hidden;background:#765148;color:#533830;touch-action:none;animation:none}
+#brewRoom{height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;grid-template-rows:17% 73% 10%;font-size:clamp(11px,min(1.65vw,3.35vh),20px);background:#825948;text-align:center}
+#brewRoom *{touch-action:none}
+#brewRoom button{min-height:0;min-width:0;padding:.34em .65em;font-size:1em;line-height:1.25;border-radius:.48em;border:2px solid #633f37;background:#fff1cf;box-shadow:inset 0 -3px #e6bd91,0 2px #54372f;font-weight:700;white-space:normal;gap:.3em}
+#brewRoom button.chosen{background:#fed69c;box-shadow:inset 0 0 0 2px #fff1cf,0 2px #513638}
+#brewRoom button.go{background:#a7c19b;box-shadow:inset 0 -3px #7ba078,0 2px #513638;color:#342e29}
+#brewRoom canvas{display:block;image-rendering:pixelated;margin:0;width:auto;height:auto}
+#tickets,#brewFoot,.brewActions{display:flex;align-items:center;justify-content:center;gap:.45em}
+#tickets{padding:.35em .6em;border-bottom:3px solid #573932;background:#a46c51}
+#tickets button{height:92%}
+#tickets .ticket{flex:1;padding:.1em;max-width:17em}
+#tickets canvas{height:83%;width:auto;max-width:30%;object-fit:contain}
+#tickets small{display:block;font-size:.86em}
+#brewScore,#brewFoot{color:#fff2cf;font-weight:bold}
+#brewScore{line-height:1.45;min-width:7em}
+#worktop{position:relative;display:grid;place-items:center;min-height:0;background:linear-gradient(#ecd2ad 0 51%,#d3a077 51% 100%);overflow:hidden;container-type:size}
+#brewArea{width:min(100cqw,230.769cqh);aspect-ratio:480/208;position:relative}
+#brewRoom #brewScene{width:100%;height:100%;cursor:grab}
+#brewArea .tag{position:absolute;transform:translate(-50%,-50%);pointer-events:none;line-height:1.2;background:#fff2d8eb;border:1px solid #976d55;border-radius:.28em;padding:0 .28em;font-size:clamp(9px,1.75cqw,19px);white-space:nowrap;font-weight:bold}
+#brewArea .lit{background:#ffe091;color:#693428}
+#brewFoot{padding:0 .6em;justify-content:space-between;border-top:2px solid #593e33}
+#brewFoot span{flex:1}
+#brewFoot button{max-height:96%;white-space:nowrap}
+#brewSheet{position:absolute;z-index:1;inset:0;background:#49353180;display:grid;place-items:center}
+#brewSheet:empty{display:none}
+#brewSheet section{padding:1em 1.35em;border:3px solid #674438;box-shadow:0 4px #613b32;max-height:96%;max-width:95%;overflow:auto;border-radius:12px;background:#fff0d4;line-height:1.65}
+#brewSheet section,#brewSheet section *{touch-action:pan-y}
+#brewSheet h3{margin:.1em auto .55em;font-size:1.35em}
+#brewSheet p{margin:.5em auto}
+#brewSheet .brewActions{flex-wrap:wrap}
+#brewSheet canvas{height:3.1em;margin:auto}
+#brewSheet .recipeStrip{display:flex;gap:.65em;justify-content:center;flex-wrap:wrap}
+#brewRoom #toastArt{position:absolute;width:auto;height:98%;max-width:55%;object-fit:contain;aspect-ratio:1;cursor:crosshair}
+#sauceTools{position:absolute;right:1%;width:22%;display:grid;gap:.28em}
+#sauceTools button{height:2.33em}
+#sauceTools canvas{height:100%}
+#brewRoom [hidden]{display:none!important}
+@media(orientation:portrait){#brewRoom{grid-template-rows:25% 58% 17%}#tickets{flex-wrap:wrap}#tickets button{height:40%}#brewArea .tag{font-size:1.8cqw}#brewRoom #toastArt{width:72%;height:auto;left:1%;max-width:none}}
+#brewRoom #brewScene,#brewRoom #toastArt{pointer-events:auto;touch-action:none}#brewTags{pointer-events:none}
+#brewRoom #breadPhoto{display:block;max-height:46dvh;max-width:85vw;margin:auto;image-rendering:pixelated;-webkit-touch-callout:default;user-select:auto;touch-action:auto}
+#brewRoom .saveLink{display:block;color:#73472e;font-weight:700;padding:.4em;text-decoration:underline}
+#worktop:has(#toastArt:not([hidden])) #brewArea{visibility:hidden}
+#worktop:has(#toastArt:not([hidden])){background:repeating-linear-gradient(0deg,#e3b18e55 0 22px,transparent 22px 44px),repeating-linear-gradient(90deg,#f3d5ad 0 22px,#fae3bf 22px 44px)}
+#brewRoom #toastArt{height:min(96cqh,53cqw);width:min(96cqh,53cqw)}
+#brewRoom #sauceTools{font-size:clamp(10px,3.8cqh,19px)}
+#brewRoom .ticket img{width:1.75em;image-rendering:pixelated}
+#brewRoom #tickets button:not(.ticket){max-height:3em}
+.walk #prompt:has(button+button){flex-direction:row;align-items:center}
+.walk #prompt:has(button+button) button{font-size:clamp(11px,3.5dvh,16px);min-height:36px;padding:5px 9px}
+@media(orientation:portrait){#brewRoom #toastArt{width:72%;height:72cqw;left:1%;max-width:none}#brewRoom #sauceTools{font-size:10px}}
+@media(max-height:510px){#tickets .ticket canvas{max-width:22%}#tickets .ticket span{font-size:clamp(10px,1.55vw,14px)}#brewRoom #tickets{gap:.25em;padding:.2em}#brewRoom #tickets button:not(.ticket){padding:.18em .4em}}
+#brewArea .tag{font-size:clamp(9px,1.62cqw,18px);padding:0 .13em}
+#brewRoom #breadPhoto{max-height:31dvh}
+#brewRoom #brewSheet section:has(#breadPhoto){padding:.4em 1em}
+#brewRoom #brewSheet section:has(#breadPhoto) p{margin:0}
+#brewRoom #brewSheet section:has(#breadPhoto) h3{margin:0 auto}
+#brewRoom #sauceTools button{height:min(14cqh,3.15em)}
+
 </style><body><script>window.crewGame="pages"</script><script src="client.js?v=ride13"></script><main id="game"><div class="loading">✦　여우닝이 오는 중　✦</div></main><dialog></dialog><script>
 const marketNames='딸기 사과 우유 식빵 쿠키 당근 케이크 비누 공 깃털막대 침대 샌드위치 샴푸 입욕제 기본낚싯대 미끼 소풍상자'.split(' ')
 function nameItems(start,list){list.split(' ').forEach((x,i)=>marketNames[start+i]=x)}
@@ -910,6 +969,7 @@ function inbox(){
 }
 let steps=[],attempts=[],shiftTimer
 function cafe(){
+ if(!mstate().work||mstate().work.done||marketNow()-mstate().work.start>900000)return Brew.open()
  let w=mstate().work
  if(!w||marketNow()-w.start>900000)return ecoPanel('여우닝 카페','<p>주문 '+prices.orders+'개 · 한 잔에 '+prices.interval+'초 이상</p><p>기본 '+prices.pay+'코인 + 정확한 주문마다 '+prices.bonus+'코인 (최대 '+prices.maxPay+')</p><small>하루 '+prices.softLimit+'회 이후 급여 80% · 근무 제한 15분</small>'+row(eb('start','앞치마 두르기',true)))
  let menu=w.list[w.index], [name,recipe]=recipes[menu],seq=recipe.split(' '),ready=w.start+(w.index+1)*w.interval*1000
@@ -957,9 +1017,9 @@ function ecoAction(id){
  if(key==='receive')return trade('receive',{gift:mailGifts[i].op},a=>ecoPanel('선물이 도착했어!','<div class="parcel pop">'+plate(mailGifts[i].item)+marketNames[mailGifts[i].item]+'</div>'+eb('bag','보관함')))
  if(key==='equip'||key==='open')return trade(key,{item:i||16},()=>shelves(key==='open'?'bag':'closet','',i))
  if(key==='stamp'||key==='quest'||key==='event')return trade(key,{task:arg},()=>{notebook();$('.stamps').animate([{opacity:.2},{opacity:1}],{duration:500})})
- if(key==='cafe'){steps=[];attempts=[];return view(cafe)}
+ if(key==='cafe'){if(!member)return Brew.open(true);steps=[];attempts=[];return view(cafe)}
  if(key==='start')return trade('start',{},cafe)
- if(key==='cancel')return ask('근무 종료','급여 없이 이번 근무를 종료할까?',()=>trade('cancel'))
+ if(key==='cancel')return ask('근무 종료','급여 없이 이번 근무를 종료할까?',()=>trade('cancel',{start:mstate().work.start}))
  if(key==='serve'){
  const w=mstate().work
  return trade('serve',{index:w.index,start:w.start,steps:steps.join(' '),attempts},()=>{steps=[];attempts=[];mstate().work?cafe():dialog.close()})
@@ -1019,6 +1079,780 @@ function ecoEffects(c,a,x,y,t){
  }
  if(a.fx?.until>now)c.drawImage(ecoArt(a.fx.i),x-14,y-68-Math.sin(Math.min(1,(a.fx.until-now)/2300)*Math.PI)*10,28,28)
 }
+
+const brewNames={hot:'머그컵',ice:'아이스컵',plate:'접시',scoop:'얼음',milk:'우유',water:'물',soda:'탄산수',berry:'딸기청',lemon:'레몬청',peach:'복숭아티',chocolate:'초코',vanilla:'바닐라',cream:'휘핑',drizzle:'드리즐',fruit:'딸기',slice:'레몬',strawberrySauce:'딸기소스',shot:'샷',steam:'스팀밀크',cake:'딸기 케이크',cocoaCake:'초코 케이크',cookie:'쿠키',sandwich:'샌드위치',bread:'허니브레드',sauce:'캐러멜',filter:'필터',grinder:'분쇄',tamper:'탬핑',machine:'머신',pitcher:'피처',trash:'폐기',bell:'제공'}
+const brewMenu=[
+ ['아메리카노','hot',{water:75,shot:1}],['아메리카노','ice',{scoop:1,water:58,shot:1}],
+ ['카페라테','hot',{steam:72,shot:1}],['카페라테','ice',{scoop:1,milk:58,shot:1}],
+ ['바닐라라테','ice',{scoop:1,vanilla:1,milk:53,shot:1}],['카푸치노','hot',{shot:1,steam:53,cream:1}],
+ ['카페모카','hot',{chocolate:14,shot:1,steam:53,cream:1,drizzle:1}],
+ ['딸기라테','ice',{berry:18,scoop:1,milk:50,fruit:1}],['초코라테','ice',{chocolate:15,scoop:1,milk:55}],
+ ['딸기에이드','ice',{berry:18,scoop:1,soda:50,fruit:1}],['레몬에이드','ice',{lemon:18,scoop:1,soda:50,slice:1}],
+ ['복숭아 아이스티','ice',{peach:18,scoop:1,water:53}],['우유','ice',{scoop:1,milk:70}],
+ ...['cake','cocoaCake','cookie','sandwich','bread'].map(k=>[brewNames[k],'plate',k==='bread'?{bread:1,sauce:1}:{[k]:1}])]
+const pourKeys=['water','milk','soda','berry','lemon','peach','chocolate','steam']
+function brewRecipe(order){
+ const [name,cup,need]=brewMenu[order.id]
+ return {name,cup,need:{...need,...(order.extra?{[order.extra]:(need[order.extra]||0)+1}:{})}}
+}
+function brewGrade(order,drink){
+ const {cup,need}=brewRecipe(order)
+ if(!drink||drink.cup!==cup)return brewNames[cup]+'에 담아 줘.'
+ if(!Array.isArray(drink.parts)||drink.parts.length>64)return '새 컵을 준비해 줘.'
+ const sums=new Map()
+ for(const part of drink.parts){
+ if(!Array.isArray(part))return '재료를 확인해 줘.'
+ let [k,v]=part
+ if(!Object.hasOwn(need,k))return (Object.hasOwn(brewNames,k)?brewNames[k]:'이 재료')+' 없이 다시 만들어 줘.'
+ if(!Number.isInteger(v)||v<1||v>110||(!pourKeys.includes(k)&&v!==1))return '분량을 확인해 줘.'
+ sums.set(k,(sums.get(k)||0)+v)
+ }
+ for(const [k,v] of Object.entries(need)){
+ let diff=(sums.get(k)||0)-v
+ if(Math.abs(diff)>(pourKeys.includes(k)?Math.max(4,Math.round(v*.18)):0))return brewNames[k]+(diff<0?' 더 필요해!':' 너무 많아. 다시 만들어 줘.')
+ }
+ if(need.sauce&&(!Array.isArray(drink.ink)||!drink.ink.some(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&p[0]>=10&&p[0]<118&&p[1]>=9&&p[1]<97)))return '빵 위에 캐러멜을 그려 줘.'
+ return ''
+}
+function brewOrders(level,n){
+ let pool=[[0,1,10,12,15,17],[1,3,4,7,8,9,11,13,16,17],[2,5,6,3,4,7,8,9,14,17]][level],list=[]
+ for(let i=0;i<n;i++){
+ let id=i===1?17:i===0?[1,3,2][level]:pool[Math.floor(Math.random()*pool.length)]
+ let extra=level&&i>1&&Math.random()<.38?(brewMenu[id][2].shot?'shot':id===7?'strawberrySauce':id===8?'cream':''):''
+ list.push({id,extra})
+ }
+ return list
+}
+
+// Café instruments. Native pixel grids are rendered once per visible state.
+function cafeArt(c,k,x,y,w,h,state={},t=0){
+ const [W,H]=k==='machine'?[90,72]:k==='grinder'?[42,70]:k==='filter'?[50,20]:[32,32]
+ const fill=Math.max(0,Math.min(15,Math.round(15*(state.fill||0))))
+ const cache=cafeArt.cache||(cafeArt.cache=new Map())
+ const key=k+(k==='pitcher'||k==='shot'?fill+':'+!!state.foam:k==='filter'?+!!state.ground+2*!!state.tamped:'')
+ let img=cache.get(key)
+ if(!img){
+ img=typeof document==='object'?document.createElement('canvas'):new c.canvas.constructor(W,H)
+ img.width=W;img.height=H
+ const g=img.getContext('2d')
+ const D='#503631',B='#80544a',C='#b17c59',M='#ab7150',A='#e3a55c',G='#ffd988',H1='#ffefbf',P='#fff4da',U='#fffef2',L='#bc9079',S='#8d6b5f',R='#cf6655',
+ J='#475653',K='#67837c',T='#8ea994',V='#b4c8ab',F='#deebc9',N='#77757a',E='#aaa7a1',I='#d8d7cc',Q='#fbfbec'
+ const r=(x,y,w,h,a)=>{if(w>0&&h>0){g.fillStyle=a;g.fillRect(x,y,w,h)}}
+ const p=(x,y,a)=>r(x,y,1,1,a)
+ const box=(x,y,w,h,a,s=1)=>{
+  r(x+s,y,w-s*2,h,a);r(x,y+s,w,h-2*s,a)
+  for(let j=1;j<s;j++)r(x+s-j,y+j,w-2*s+2*j,h-j*2,a)
+ }
+ const b=(x,y,w,h,a,s=1)=>{box(x,y,w,h,D,s);box(x+1,y+1,w-2,h-2,a,Math.max(0,s-1))}
+ const dot=(x,y,t,a)=>{for(let j=-t;j<=t;j++){let z=Math.floor(Math.sqrt((t+.25)**2-j*j));r(x-z,y+j,z*2+1,1,a)}}
+ const line=(x,y,u,v,a,t=1)=>{let z=Math.max(Math.abs(u-x),Math.abs(v-y),1);for(let i=0;i<=z;i++)r(Math.round(x+(u-x)*i/z),Math.round(y+(v-y)*i/z),t,t,a)}
+ const screw=(x,y)=>{dot(x,y,1,J);p(x-1,y,I);p(x,y-1,I)}
+ const steel=(x,y,w,h)=>{b(x,y,w,h,E);r(x+1,y+1,2,h-2,I);r(x+w-3,y+1,2,h-2,N);r(x+3,y+1,1,h-2,U)}
+ const latch=(x,y)=>{dot(x,y,5,D);dot(x,y-1,4,B);dot(x,y-1,3,C);r(x-2,y-3,4,1,G);r(x,y-2,1,4,D);p(x+1,y-2,H1)}
+ const ice=(x,y)=>{box(x,y,7,6,'#6797a6');box(x+1,y+1,5,4,'#a1d5df');r(x+1,y+1,4,1,Q);r(x+1,y+2,1,2,Q);r(x+4,y+2,2,2,'#e3faf2')}
+ const bean=(x,y,a)=>{box(x,y,5,4,D);r(x+1,y+1,3,2,a);p(x+1,y+2,D);p(x+2,y+1,D);p(x+3,y+1,G)}
+ if(k==='machine'){
+  // Walnut feet, cast-iron back and recessed copper panel.
+  for(let i of [6,73])b(i,65,11,6,B)
+  b(4,16,81,50,K,3);r(10,24,69,38,J);r(12,26,64,35,D)
+  r(13,29,62,31,B);r(14,34,60,26,S);r(16,35,55,24,L);r(23,36,32,22,'#d8ae8e')
+  for(let i=18;i<72;i+=6)r(i,35,1,23,'#70444533')
+  for(let i of [3,78]){b(i,19,9,45,K);r(i+1,26,6,34,T);r(i+2,33,2,24,V);r(i+1,29,1,29,F);screw(i+4,55)}
+  // Wire warming rail and lid.
+  for(let i of [8,40,79])steel(i,2,5,7)
+  b(6,1,80,4,E);r(7,2,76,1,U)
+  b(5,6,80,6,K,2);r(9,7,71,1,V)
+  b(0,9,90,20,K,4);box(1,10,87,15,T,3);r(5,10,79,2,V);r(6,10,47,1,F);r(2,13,1,10,V)
+  r(3,25,84,1,J);r(3,26,84,1,A);r(4,26,61,1,G)
+  // Switches and fan pressure dial.
+  b(6,13,17,10,J,2)
+  for(let i of [10,18]){dot(i,18,3,D);dot(i,17,2,i===10?R:A);r(i-1,16,2,1,i===10?'#ffcab1':H1);p(i+1,18,i===10?B:C)}
+  dot(33,18,9,D);dot(33,18,8,C);dot(33,17,7,G);dot(33,17,6,D);dot(33,17,5,P)
+  for(let i=-2;i<=2;i++){let a=i*.66;p(33+Math.round(Math.sin(a)*4),17-Math.round(Math.cos(a)*4),B)}
+  line(33,18,36,15,R);dot(33,18,1,D);p(33,18,G)
+  for(let i of [48,51,54,57,60]){r(i,15,1,6,J);r(i+1,16,1,6,V)}
+  latch(72,18);screw(83,16);screw(83,21)
+  // Group head and steam arm.
+  b(19,28,25,5,N);r(20,29,21,1,P);r(22,30,17,1,E)
+  steel(23,32,16,4);r(26,35,11,1,D)
+  b(67,28,10,6,C);r(68,29,6,2,G)
+  line(70,33,70,39,D,4);line(70,39,74,43,D,4);line(74,43,71,49,D,4)
+  line(71,34,71,39,I,2);line(71,39,75,43,I,2);line(75,43,72,49,I,2)
+  b(70,49,6,4,N);r(71,50,2,2,Q)
+  // Chrome drip tray, enamel base.
+  b(2,58,86,10,J,2);r(3,59,84,6,I);r(4,60,81,5,E)
+  for(let i=8;i<83;i+=4){r(i,60,2,4,N);r(i,60,1,3,D);p(i+1,63,I)}
+  b(1,64,88,5,T);r(3,65,83,1,F);r(2,67,86,1,K)
+  b(36,63,18,6,C);r(37,64,16,2,G);r(40,65,10,1,B)
+ }else if(k==='grinder'){
+  // Faceted hopper with individual beans and crank wheel.
+  b(4,57,34,12,B,3);box(5,58,32,7,C,2);r(7,59,28,1,G);r(6,65,30,2,B)
+  b(7,24,28,37,K,3);r(9,31,24,27,T);r(10,35,20,22,J);r(11,38,18,19,B);r(12,40,16,17,S)
+  b(6,54,30,7,N);r(7,55,28,2,I);r(10,56,20,1,Q)
+  b(15,30,12,11,N);steel(17,36,8,7);r(18,41,6,2,D)
+  b(1,22,40,14,K,3);box(2,23,37,10,T,2);r(4,23,33,1,F);r(3,33,36,1,J)
+  latch(21,29);for(let i of [6,9,12,30,33,36]){r(i,26,1,5,J);r(i+1,26,1,4,V)}
+  b(12,18,18,6,A);r(13,21,16,1,G)
+  for(let j=5;j<=19;j++){let a=4+Math.max(0,Math.floor((j-10)*.95));r(a,j,42-2*a,1,D);r(a+1,j,40-2*a,1,j<10?I:B)}
+  for(let j=0;j<3;j++)for(let i=0;i<5-j;i++)bean(7+6*i+j*3,8+j*4,(i+j)%2?C:B)
+  r(6,6,2,6,U);r(9,6,1,3,Q);r(33,6,2,6,P)
+  b(2,3,38,4,B);r(4,4,33,1,A);b(16,0,10,4,C);r(18,1,6,1,G)
+ }else if(k==='filter'){
+  steel(18,7,15,6);b(27,6,22,8,B,2);r(29,7,17,2,C);r(30,8,11,1,A);r(28,12,19,1,D);b(27,6,4,8,G)
+  steel(9,12,8,7);b(4,5,18,11,N,3);r(5,7,15,6,E);r(8,10,2,4,Q)
+  b(2,1,22,10,E,3);box(3,2,20,7,Q,2);box(5,3,16,6,state.ground||state.tamped?D:N,2)
+  if(state.ground||state.tamped){box(6,4,14,4,B);if(!state.tamped)for(let j=0;j<18;j++)p(7+(j*7)%13,2+(j*5)%6,j%2?C:D)}
+  else r(7,7,10,1,I)
+ }else if(k==='tamper'){
+  b(6,21,20,8,N,2);r(7,22,18,4,I);r(9,23,3,3,U);r(7,26,18,1,E)
+  steel(11,16,10,6);b(11,8,10,11,B);b(8,2,16,12,B,4);box(9,3,13,8,M,3);r(12,4,7,2,A);r(13,12,2,5,C)
+ }else if(k==='shot'){
+  b(5,7,22,6,N,2);box(6,8,20,4,Q)
+  for(let i=0;i<17;i++){let a=5+Math.floor(i/5);r(a,i+11,32-2*a,1,D);r(a+1,i+11,30-2*a,1,i>14?I:'#fff8eb94')
+   if(i>=15-fill&&i<15&&fill)r(a+2,i+11,28-a*2,1,i===15-fill?G:i===16-fill?A:i===17-fill?C:D)
+   p(a+2,11+i,Q);p(30-a,11+i,E)}
+  r(8,28,16,1,D)
+  for(let i=0;i<3;i++)r(20,14+i*4,3,1,L)
+ }else if(k==='pitcher'){
+  b(18,9,13,16,N,3);b(20,12,8,9,'#fff4d077',2);g.clearRect(21,13,6,7)
+  for(let i=0;i<21;i++){let a=7-Math.floor(i/7),u=i+8;r(a,u,25-a,1,D);r(a+1,u,23-a,1,N);r(a+2,u,19-a,1,E);r(a+3,u,4,1,I);p(a+4,u,Q)}
+  r(5,29,20,1,D)
+  b(5,4,20,9,I,3);box(7,5,16,6,fill?P:J,2);line(2,6,7,11,D,2);line(4,6,8,9,I,2);r(3,5,6,1,D)
+  for(let i=0;i<15;i++)p(18,27-i,i<fill?U:N)
+  if(state.foam)for(let i=0;i<6;i++)dot(8+2*i,6-(i%3),i%2+1,U)
+ }else if(k==='bin'){
+  b(2,7,28,22,N,3);r(3,15,26,10,E);r(4,26,24,1,I);b(0,4,32,16,I,2);b(2,6,28,12,J,2)
+  for(let i=0;i<3;i++)for(let j=0;j<4;j++)ice(3+6*j,4+i*4+(j+i)%2)
+  r(2,18,28,1,Q);b(10,21,12,5,K);r(12,22,8,1,F)
+ }else if(k==='scoop'){
+  line(13,17,26,4,D,5);line(14,17,27,4,I,3);line(19,11,26,4,D,5);line(20,11,27,4,T,3);line(20,11,27,4,F)
+  b(1,13,19,16,N,5);box(2,15,16,11,I,4);ice(4,13);ice(10,12);ice(7,17);r(4,24,11,2,Q)
+ }else if(k==='trash'){
+  for(let j=0;j<20;j++){let a=5+Math.floor(j/7);r(a,j+9,32-a*2,1,D);if(j<19)r(a+1,j+9,30-a*2,1,R)}
+  for(let i of [10,15,20]){r(i,13,2,13,B);r(i+1,13,1,13,'#ef9879')}
+  b(11,2,10,6,B);b(2,6,28,6,R,2);r(5,7,22,1,'#ffbf93')
+ }else if(k==='bell'){
+  b(2,23,28,6,B,2);r(4,24,24,1,C);b(13,5,6,8,B);b(11,3,10,5,G)
+  dot(16,21,12,D);dot(16,21,11,C);dot(15,20,10,A);dot(14,18,8,G)
+  g.clearRect(0,23,32,9);b(1,21,30,5,A,2);b(2,25,28,5,B,2);r(3,22,26,1,H1);r(5,26,22,1,C);line(9,16,13,12,P,2)
+ }
+ cache.set(key,img)
+ }
+ c.save();c.imageSmoothingEnabled=false;c.drawImage(img,Math.round(x),Math.round(y),Math.round(w),Math.round(h));c.restore()
+}
+
+// Countertop atlas, each ingredient rasterized once on its own pixel grid.
+function cafeFood(c,k,x,y,w,h){
+ const atlas=cafeFood.atlas??=new Map()
+ if(!atlas.has(k)){
+ const cv=document.createElement('canvas'),square=['cake','cocoaCake','sandwich','plate','cookie','bread'].includes(k)
+ cv.width=k==='bread'?128:square?32:26
+ cv.height=k==='bread'?128:square?32:36
+ const g=cv.getContext('2d'),ink='#583d3e',cream='#fff7dc',gold='#ffd274',white='#fffdf0',shadow='#d7aa87',rose='#cf5662',mint='#708655',teal='#569097'
+ const r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+ function rect(x,y,w,h,t,col){
+ for(let j=0;j<h;j++){
+ let a=Math.max(t-Math.min(j,h-1-j)-.5,0),m=Math.round(t-Math.sqrt(t*t-a*a))
+ r(x+m,y+j,w-2*m,1,col)
+ }}
+ function box(x,y,w,h,t,col,edge=ink){rect(x,y,w,h,t,edge);rect(x+1,y+1,w-2,h-2,Math.max(0,t-1),col)}
+ function oval(x,y,w,h,col){
+ for(let j=0;j<h;j++){let m=Math.round(w*.5*(1-Math.sqrt(1-((j+.5)*2/h-1)**2)))
+ r(x+m,y+j,w-2*m,1,col)}
+ }
+ function pix(x,y,s,colors,n=1){s.split('/').forEach((l,j)=>[...l].forEach((p,i)=>{if(colors[p])r(x+i*n,y+j*n,n,n,colors[p])}))}
+ function berry(x,y,n=1){pix(x,y,'..gg.g./.gGggGg/.ggGgg./.rrgrr./rpRrRrd/rRrrrrd/.rrRrd./..rrd../...d...',{g:'#526840',G:'#96ae58',r:rose,p:'#ffac97',R:gold,d:'#9a414d'},n)}
+ function lemon(x,y,n=1){pix(x,y,'..yyY../.ywwwY./ywgygwY/ywywywY/ywgwgwY/.YwwwY./..YYY..',{y:'#ffc855',w:white,Y:'#d88934',g:'#ffe784'},n)}
+ function plate(){oval(0,7,32,21,ink);oval(1,8,30,19,'#b58470');oval(1,7,30,18,'#edd1ae');oval(1,7,30,17,white);oval(3,8,26,15,shadow);oval(4,9,24,13,cream);oval(5,11,22,11,white)}
+ switch(k){
+ case 'bread':{
+ // Hand-shaded toasted rim and scored, buttered crumb.
+ let seed=3953
+ const roll=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n}
+ rect(3,2,122,124,16,ink)
+ rect(5,6,118,118,14,'#8d4330')
+ rect(6,8,116,112,13,'#b95a30')
+ rect(11,14,106,104,9,'#d9853d')
+ for(let j=0;j<210;j++){
+ let a=13+roll(99),b=103+roll(14)
+ r(a,b,roll(4)+1,1+roll(2),['#ec9d4a','#ba6431','#d17a36','#ffd381'][j%4])
+ }
+ for(let a of [42,81]){r(a,101,6,22,'#9e482d');r(a+1,101,3,18,'#783b2c');r(a+6,101,2,14,'#f6ae55')}
+ rect(3,1,122,106,15,ink)
+ rect(5,3,118,102,13,'#9d4b2e')
+ rect(6,4,115,98,12,'#d27433')
+ rect(8,6,112,94,11,'#f1aa4e')
+ rect(10,9,108,88,8,'#f9be5d')
+ rect(12,10,104,84,7,'#ffda81')
+ for(let j=0;j<170;j++){
+ let a=13+roll(99),b=10+roll(81)
+ rect(a,b,2+roll(5),2+roll(4),1,['#ffce72','#ffe596','#ffda81','#ffdc88'][roll(4)])
+ }
+ for(let i=0;i<2;i++){
+ let a=43+i*39,b=36+i*31
+ r(a-1,7,6,93,'#ffc665');r(a+1,6,2,95,'#df8838');r(a+3,10,1,86,'#ffeba9')
+ r(7,b-1,113,5,'#ffbf59');r(7,b,113,2,'#df8838');r(10,b+2,107,1,'#fff1ad')
+ }
+ for(let j=0;j<570;j++){
+ let a=7+roll(112),b=5+roll(96)
+ if((a<15||a>111)&&(b<14||b>91))continue
+ let d=Math.min(a-7,118-a,b-5,100-b,Math.abs(a-44),Math.abs(a-83),Math.abs(b-36),Math.abs(b-67))
+ r(a,b,1+roll(3),1+roll(2),d<4?['#b95e2a','#f69f38','#ffcc69'][roll(3)]:['#ffeaa3','#edaa4d','#ffce73','#ffc460'][roll(4)])
+ }
+ for(let i of [18,52,93]){r(i,5,12,1,'#ffdd84');r(i+5,6,12,1,'#ffbc52')}
+ break}
+ case 'plate':plate();break
+ case 'cake':case 'cocoaCake':{
+ let cocoa=k==='cocoaCake',icing=cocoa?'#935141':white,crumb=cocoa?'#6a3932':'#efa777'
+ plate()
+ rect(3,10,26,13,3,ink);rect(4,11,24,11,2,crumb)
+ r(4,16,24,3,cocoa?'#dc926a':'#fff2cb')
+ for(let a of [6,12,18,24]){r(a,16,2,3,cocoa?'#9f5540':rose);r(a+2,17,1,2,cocoa?ink:'#f78979')}
+ for(let j=0;j<8;j++){let m=Math.floor(j*1.45);r(14-m,4+j,4+m*2,1,ink);r(15-m,5+j,2+m*2,1,icing)}
+ r(4,12,24,2,icing)
+ for(let a of [5,10,14,21,25])rect(a,12,2,3+a%2,1,icing)
+ if(cocoa){for(let a of [10,15,20]){box(a,4+a%3,4,5,1,'#bc7760');r(a+1,5+a%3,1,1,gold)}}
+ else berry(13,1)
+ break}
+ case 'cookie':{
+ for(let [x,y] of [[1,10],[10,5]]){
+ oval(x,y,21,17,ink);oval(x+1,y+1,19,15,'#b4693a');oval(x+1,y+1,18,13,'#ebaa56');oval(x+3,y+2,14,9,'#f6c371')
+ for(let [a,b] of [[4,5],[10,3],[15,6],[8,8],[13,11],[4,10]]){r(x+a,y+b,3,2,ink);r(x+a,y+b-1,2,2,'#97533c');r(x+a-1,y+b,1,1,cream)}
+ }break}
+ case 'sandwich':{
+ for(let j=0;j<3;j++){
+ let y=17-j*6
+ rect(2,y,28,10,4,ink);rect(3,y+1,26,8,3,'#c67b3d');rect(4,y+1,24,6,2,'#f6ca82')
+ if(j<2){r(2,y,28,2,rose);r(3,y+2,25,1,'#ffac83')
+ for(let a=1;a<27;a+=4)rect(a,y-1,5,3+a%3,2,a%3?mint:'#9cb858')}
+ else {r(8,7,16,1,cream);for(let a of [7,12,17,23])r(a,8+a%3,2,1,white)}
+ }break}
+ case 'fruit':oval(2,22,22,10,ink);oval(3,22,20,8,white);berry(5,9,2);berry(14,19);berry(3,20);break
+ case 'slice':lemon(1,8,3);lemon(11,18,2);break
+ case 'water':{
+ box(5,0,16,17,5,'#78b4bf');rect(6,1,13,12,4,'#a1d6da');r(8,2,3,7,'#def7ed')
+ for(let a of [5,10]){r(5,a,16,1,teal);r(6,a+1,13,1,'#c2e9e1')}
+ box(2,13,22,21,3,'#c79975');rect(3,14,20,17,2,cream)
+ box(5,19,16,13,2,'#9e8274');r(6,20,14,9,'#735859')
+ for(let a of [8,15]){box(a,17,4,7,1,white);r(a,16,4,3,a===8?teal:rose)}
+ r(5,31,16,1,white);break}
+ case 'milk':
+ box(4,1,16,6,1,'#a2cfdb');r(5,2,14,1,white)
+ for(let a=0;a<5;a++){r(4,5+a,16+a,1,ink);r(5,5+a,12,1,'#8dbac6');r(17,5+a,2+a,1,'#65919e')}
+ box(4,9,20,25,1,'#b1c6c6');r(5,10,13,23,white);r(5,11,13,4,'#7cb2c1');r(5,28,13,4,'#7cb2c1');r(18,11,5,4,teal);r(18,28,5,4,teal)
+ pix(8,17,'...b.../..bbb../..bbb../.bwbbb./bwbbbbb/bwbbbbb/.bbbbb./..bbb..',{b:'#6da4b4',w:cream})
+ r(19,17,3,1,white);r(19,19,3,1,white);break
+ case 'sauce':{
+ box(4,1,18,24,4,'#9e4f29');rect(5,2,14,21,3,'#d48036');r(7,4,2,17,'#f8b85f');box(6,8,14,10,2,cream,'#ae632e')
+ pix(9,10,'..bbb../.byyyb./bybybyb/byyyyyb/.byyyb./..bbb..',{b:'#bc6623',y:gold})
+ box(7,23,12,5,1,'#e99c52');r(8,24,10,1,cream)
+ for(let i=0;i<3;i++){r(10+i,28+i*2,6-i*2,2,ink);r(11+i,28+i*2,4-i*2,2,gold)}break}
+ case 'cream':
+ box(5,8,16,26,4,'#c48b82');rect(6,9,12,23,3,white)
+ box(8,3,10,7,2,'#ef9c8e');r(9,4,7,1,cream);box(12,1,10,4,1,white)
+ for(let y of [12,27])r(6,y,14,2,'#e89185')
+ pix(8,16,'.....p..../....pwp.../...pwwwp../....pwwp../..pwwwwwp./.pwwwwwwp./..ppwwwpp./.pwwwwwwwp/pwwwwwwwwp/pppppppppp',{p:'#cb7369',w:'#ffe4c8'});break
+ default:{
+ const color={berry:['#af474c','#ff8c76'],peach:['#e08754','#ffc17b'],lemon:['#d19436','#ffe582'],chocolate:['#653530','#b26949'],vanilla:['#b57239','#ffce71'],soda:['#38949b','#87d6cf'],drizzle:['#653530','#a76b54'],strawberrySauce:['#b84458','#ff8487']}[k]
+ if(!color)return
+ let [dark,light]=color,pump=k==='vanilla',squeeze=['strawberrySauce','drizzle'].includes(k),jar=['peach','lemon','berry'].includes(k)
+ let a=jar?2:squeeze?5:6,b=jar?14:squeeze?10:11
+ if(jar){box(4,11,18,5,2,cream);r(5,12,16,1,white);for(let i=6;i<21;i+=3)r(i,13,1,2,shadow)}
+ else {
+ box(9,5,8,11,2,light)
+ if(pump){r(12,3,3,4,ink);box(9,0,15,4,1,cream);r(21,3,3,2,ink);box(8,6,10,4,1,ink)}
+ else if(squeeze){box(8,6,10,5,1,cream);r(11,1,4,6,ink);r(12,2,2,4,light)}
+ else box(8,2,10,5,1,k==='soda'?teal:ink)
+ }
+ let width=26-a*2
+ box(a,b,width,34-b,4,dark);rect(a+1,b+1,width-4,30-b,3,light)
+ r(a+2,b+3,2,26-b,cream);r(a+3,31,width-7,1,light)
+ rect(a+2,18,width-4,11,2,cream)
+ if(['berry','strawberrySauce'].includes(k))berry(10,19)
+ else if(k==='lemon')lemon(10,20)
+ else if(k==='soda'){for(let [x,y] of [[11,21],[14,24],[10,27],[13,17]]){oval(x,y,3,3,teal);r(x+1,y,1,1,white)}}
+ else if(k==='peach'){oval(9,21,8,6,'#fc9377');r(12,22,1,4,'#da6450');r(13,20,4,2,mint);r(11,22,1,1,white)}
+ else if(pump){for(let [x,y] of [[12,20],[10,22],[14,22],[12,24]])rect(x,y,3,3,1,'#e5a453');r(13,23,1,1,ink)}
+ else for(let x of [10,13])for(let y of [20,24]){r(x,y,3,4,dark);r(x,y,2,3,light)}
+ }}
+ atlas.set(k,cv)
+ }
+ c.save();c.imageSmoothingEnabled=false
+ c.drawImage(atlas.get(k),Math.round(x),Math.round(y),Math.round(w),Math.round(h));c.restore()
+}
+
+// All bench coordinates use the same 480 × 208 logical pixel grid.
+const Brew=(()=>{
+ const newCup=cup=>({cup,parts:[],strokes:[],finished:false})
+ const total=(d,k)=>d?.parts.reduce((s,p)=>s+(k===p[0]?p[1]:0),0)||0
+ const colors={milk:'#fff0cd',steam:'#fff1d8',water:'#aad6e1',soda:'#92d5d3',shot:'#79402b',vanilla:'#ecb866',berry:'#d25960',peach:'#de8948',lemon:'#f4cf55',chocolate:'#804232'}
+ const rect=(c,f,x,y,w,h)=>{c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+ const tools='machine grinder filter tamper shot pitcher scoop bin trash bell'.split(' ')
+ const dessert=['cake','cocoaCake','cookie','sandwich','bread']
+ const art=(c,k,x,y,w,h,s={})=>{
+ if(tools.includes(k))cafeArt(c,k,x,y,w,h,s)
+ else if(['hot','ice','steam'].includes(k)){
+ c.save();c.translate(x,y);c.scale(w/48,h/48);if(k==='steam')cafeArt(c,'pitcher',0,0,48,48,{fill:1,foam:true});else cup(c,newCup(k),0,0);c.restore()
+ }else cafeFood(c,k,x,y,w,h)
+ }
+ const shade='#563936'
+ function cup(c,d,x,y,t=0){
+ if(!d)return
+ const box=(...a)=>rect(c,...a)
+ c.save();c.translate(Math.round(x),Math.round(y))
+ if(d.cup==='plate'){
+ art(c,'plate',0,2,48,46)
+ let k=d.parts[0]?.[0]
+ if(k){art(c,k,5,2,38,38);if(k==='bread'){c.save();c.translate(5,2);c.scale(38/128,38/128);syrup(c,d);c.restore()}}
+ c.restore();return
+ }
+ let hot=d.cup==='hot',x0=hot?3:7,y0=hot?11:2,w=hot?33:34
+ if(hot){box(shade,32,16,13,19);box('#e5b385',34,19,8,12)}
+ box(shade,x0,y0,w,40-y0);box(shade,x0+3,39,w-6,4)
+ box(hot?'#ffedcc':'#e1f2ecbe',x0+2,y0+2,w-4,37-y0)
+ box('#fff3d6',x0+4,38,w-8,3)
+ let cy=38
+ for(let [k,v] of d.parts){
+ if(!colors[k])continue
+ let h=Math.min(cy-y0-2,Math.max(1,Math.round((k==='shot'?13:k==='vanilla'?5:v)*(36-y0)/94)))
+ cy-=h;box(colors[k],x0+2,cy,w-4,h)
+ if(k==='shot'&&(total(d,'milk')||total(d,'steam'))){
+ let n=Math.min(1,(t-(d.shotAt||0))/1600)
+ for(let i=0;i<7;i++)box('#bb794b',x0+3+i*4,cy+1,4,Math.max(0,Math.floor((38-cy-2)*n*(.84+.16*Math.cos(i*5)))))
+ }
+ }
+ if(total(d,'scoop'))for(let j=0;j<5;j++){
+ let a=10+j*5,b=Math.max(6,Math.min(28,cy+1))+(j%2)*6-(1-Math.min(1,(t-(d.iceAt??-999))/380))*(22+j*3)
+ box('#74a3b7',a,b,7,7);box('#dbffff',a+1,b,6,5);box('#b6dbeb',a+3,b+2,4,4)
+ }
+ if(hot){box('#ffebbf',5,21,29,15);box('#bd7359',16,25,7,5);box('#bd7359',17,30,5,1);box('#ffe6bd',19,25,1,1)}
+ box('#fff9e3aa',x0+3,y0+3,2,32-y0)
+ box(shade,x0-1,y0,w+2,2);box('#fff9e6',x0,y0,w,1)
+ let top=total(d,'cream')||total(d,'steam')?Math.min(cy,10):cy
+ if(total(d,'cream')||total(d,'steam'))for(let j=0;j<(total(d,'cream')?3:1);j++){box('#e8caa8',6+j*4,top-j*3,27-8*j,5);box('#ffffe9',7+j*4,top-j*3-1,25-8*j,4)}
+ for(let k of ['drizzle','strawberrySauce'])if(total(d,k))for(let j=0;j<22;j++)box(k==='drizzle'?shade:'#da5652',8+j,top+Math.round(Math.sin(j*.8)*2),2,2)
+ for(let k of ['fruit','slice'])if(total(d,k))art(c,k,22,0,20,19)
+ c.restore()
+ }
+ const sauces={sauce:['#813d21','#bc6528','#f4a952']}
+ function syrup(c,d){
+ c.save();c.beginPath();c.roundRect(10,9,108,88,8);c.clip()
+ for(const {key,pts} of d.strokes){
+ c.lineJoin=c.lineCap='round'
+ for(let i=0;i<3;i++){
+ c.strokeStyle=sauces[key][i];c.lineWidth=[4.5,3.5,1][i]
+ c.beginPath()
+ for(let [x,y] of pts)c.lineTo(x,y+(1-i)*.8)
+ let [x,y]=pts.at(-1);c.lineTo(x+.1,y+(1-i)*.8);c.stroke()
+ }
+ }
+ c.restore()
+ }
+ function fx(k){
+ const f={grind:95,steam:2000,pour:415,shot:244,scoop:990}[k]
+ if(!f){song(...({serve:[523,659,784,1047],attach:[170,270],pump:[460,600],cup:[340,290]}[k]||[450]));return}
+ if(!sound.fx||!audio)return
+ let n=audio.createBuffer(1,Math.round(audio.sampleRate*.5),audio.sampleRate),p=n.getChannelData(0)
+ for(let i=0;i<p.length;i++)p[i]=(Math.random()*2-1)*(1-i/p.length)
+ let src=audio.createBufferSource(),filter=audio.createBiquadFilter(),g=audio.createGain()
+ src.buffer=n;filter.type='bandpass';filter.frequency.value=f;g.gain.value=.18;src.connect(filter).connect(g).connect(audio.destination);src.start()
+ if(k==='scoop')song(1100,1540,1200)
+ }
+ function open(practice=false){
+ held.clear();if(trip){trip.joy=[0,0];trip.path=[]}
+ dialog.innerHTML='<div id="brewRoom"><div id="tickets"></div><div id="worktop"><div id="brewArea"><canvas id="brewScene" width="480" height="208" aria-label="카페 작업대"></canvas><div id="brewTags"></div></div><canvas id="toastArt" width="128" height="128" hidden></canvas><div id="sauceTools" hidden></div><div id="brewSheet"></div></div><div id="brewFoot"></div></div>'
+ if(!dialog.open)dialog.showModal()
+ const room=$('#brewRoom'),tickets=$('#tickets'),cv=$('#brewScene'),c=cv.getContext('2d'),labels=$('#brewTags'),sheet=$('#brewSheet'),foot=$('#brewFoot'),bread=$('#toastArt'),toolsPanel=$('#sauceTools')
+ const isLive=()=>dialog.open&&room.isConnected
+ const btnB=(k,l,cl='')=>'<button data-brew="'+k+'" class="'+cl+'">'+l+'</button>'
+ const icon=k=>'<canvas width="44" height="44" data-art="'+k+'"></canvas>'
+ const paint=()=>room.querySelectorAll('[data-art]').forEach(el=>{let ctx=el.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,44,44);art(ctx,el.dataset.art,1,1,42,42)})
+ let w=practice?null:mstate().work
+ if(w&&marketNow()-w.start>900000)w=null
+ let index=0,slot=0,cups=[null,null,null],select='',drag=null,stream=null,filter=0,glass=false,shot=0,pitch=0,milk=0,task=null,steamTask=null,ink=null,tip='',tags='',until=0,last=0,flash=0,lock=false,board=false,photoUrl=''
+ const active=()=>cups[slot],order=()=>w?.list[index],recipe=()=>order()&&brewRecipe(order()),pending=()=>w.list.map((_,i)=>i).filter(i=>!w.done.includes(i)).slice(0,w.level?3:2)
+ const msg=(s,d=3000)=>{tip=s;until=performance.now()+d}
+ const popup=(title,body)=>{sheet.innerHTML='<section><h3>'+title+'</h3>'+body+'</section>';paint()}
+ const rowB=(...a)=>'<div class="brewActions">'+a.join('')+'</div>'
+ const title=(o)=>{let r=brewRecipe(o);return (r.cup==='plate'?'':r.cup==='ice'?'ICE ':'HOT ')+r.name+(o.extra?' +'+brewNames[o.extra]:'')}
+ function tabs(){
+ tickets.innerHTML=(w?pending().map(i=>{let o=w.list[i],r=brewRecipe(o);return btnB('order'+i,'<canvas width="52" height="52" data-guest="'+i+'"></canvas><span><small>'+['모모','보리','두유','구름','라라'][i%5]+' · '+(i+1)+'</small>'+title(o)+'</span><canvas data-sample="'+i+'" width="48" height="48"></canvas>',i===index?'ticket chosen':'ticket')}).join(''):'<b style="color:#ffefcb">YEOUN　·　COFFEE</b>')+'<div id="brewScore"></div>'+btnB('book','레시피')+btnB('exit',w?'퇴근':'나가기')
+ tickets.querySelectorAll('[data-guest]').forEach(el=>{let a=copy(base),i=+el.dataset.guest;a.p[2]=i%6;coat(a,['#ffb7a4','#b9d9d0','#f7dea6','#e4bdce'][i%4]);render(el,a,0,0,false,'happy')})
+ tickets.querySelectorAll('[data-sample]').forEach(el=>{const r=brewRecipe(w.list[+el.dataset.sample]),d=newCup(r.cup);d.parts=Object.entries(r.need);cup(el.getContext('2d'),d,0,0,5000)})
+ foot.innerHTML=btnB('help','사용법')+'<span id="brewTip"></span>'+btnB('stations',board?'음료대로':'디저트')+btnB('serve','손님에게 전달','go')
+ }
+ function intro(){
+ tabs()
+ popup('여우닝 카페',practice?'<p>연습 모드 · 급여와 일기 기록은 정식 근무에서만 받아요.</p>'+rowB(btnB('practice0','아이스 커피'),btnB('practice2','스팀 라테'),btnB('practice17','허니브레드','go')):'<p>주문 '+prices.orders+'건 · 기본 '+prices.pay+'코인 · 팁 포함 최대 '+prices.maxPay+'코인</p><p>한 건씩 정산해요. 근무 시간은 최대 15분이에요.<br>하루 '+prices.softLimit+'회 이후에는 급여의 80%를 받아요.</p>'+rowB(btnB('level0','초급 · 기본','go'),btnB('level1','중급 · 시럽'),btnB('level2','고급 · 스팀'),btnB('learn','무급 연습')))
+ }
+ function choose(i){
+ index=i;board=recipe().cup==='plate';select='';drag=stream=null;sheet.innerHTML='';tabs()
+ msg(title(order())+' · '+(board?'접시를 놓고 디저트를 담아 줘.':'컵을 아래 매트로 끌어 줘.'))
+ }
+ function instructions(){
+ popup('바리스타 수첩','<p>도구를 끌거나, 도구를 톡 누른 뒤 원하는 곳을 눌러 줘.<br>컵은 3개까지 놓을 수 있어. 컵을 눌러 선택하고 종으로 끌면 전달돼.</p><p>물과 우유는 컵 위에서 꾹 눌러 붓고 손을 떼면 멈춰.<br>가볍게 탭하면 한 번에 한 분량씩 들어가.</p><p>필터 → 그라인더 → 분쇄 → 탬핑 → 머신 장착<br>샷 잔을 머신으로 옮겨 추출한 뒤 컵에 부어 줘.<br>우유를 피처에 넣고 노즐로 옮겨 스팀을 눌러 줘.</p>'+btnB('close','알겠어!','go'))
+ }
+ function book(){
+ const r=recipe();if(!r)return instructions()
+ popup(title(order()),'<div class="recipeStrip">'+[r.cup,...Object.keys(r.need)].map(k=>'<div>'+icon(k)+brewNames[k]+(r.need[k]?' × '+r.need[k]:'')+'</div>').join('')+'</div><p>'+[r.cup,...Object.keys(r.need)].map(k=>brewNames[k]).join(' → ')+'</p>'+(r.need.shot?'<p>필터를 그라인더에 놓고 분쇄 · 탬핑 후 머신에 장착해 줘.<br>샷 잔을 놓고 추출한 다음 컵으로 옮기면 돼.</p>':'')+(r.need.steam?'우유를 피처에 넣고 노즐에서 스팀을 내 줘.<br>':'')+rowB(btnB('help','사용법'),btnB('close','제조하기','go')))
+ }
+ function finished(sum){
+ w=null;tabs();popup('오늘도 수고했어!',(practice?'연습 완료':'총 '+sum+'코인을 받았어.')+rowB(btnB('again','다시 하기'),btnB('leave','카페로','go')))
+ }
+ async function deliver(){
+ if(!w||lock||marketBusy||ink)return
+ let d=active()
+ if(!d)return msg('제공할 컵이나 접시부터 선택해 줘.')
+ let drink={cup:d.cup,parts:d.parts,ink:d.strokes.slice(0,1).map(s=>s.pts[0])}
+ let error=brewGrade(order(),drink)
+ if(error)return msg(error)
+ if(recipe().need.sauce&&!d.finished)return decorate()
+ let wait=Math.ceil((w.start+(w.index+1)*w.interval*1000-marketNow())/1000)
+ if(wait>0&&!practice)return msg('손님에게 전달하기까지 '+wait+'초 남았어.')
+ let prev=w,at=slot,idx=index
+ lock=true
+ const success=(next,coins)=>{
+ cups[at]=null;w=next;fx('serve');flash=performance.now()+1200
+ if(!isLive())return
+ if(w){choose(pending()[0]);msg('고마워요! '+(practice?'잘 만들었어.':'+'+coins+' 코인'))}
+ else finished(prev.earned+coins)
+ }
+ try{
+ if(practice){w.done.push(index);w.index++;success(pending().length?w:null,0)}
+ else {let old=save.life.coins;await trade('deliver',{start:w.start,item:idx,drink},a=>success(a.data.life.market.work,a.data.life.coins-old))}
+ }finally{lock=false}
+ }
+ function add(d,k,v=1,proof=''){
+ if(!d||d.parts.length>=64)return
+ d.parts.push([k,v,proof]);if(k==='shot')d.shotAt=performance.now();if(k==='scoop')d.iceAt=performance.now();d.touched=performance.now();d.last=k
+ msg(brewNames[k]+' '+total(d,k)+' / '+(recipe()?.need[k]||'주문에 없음'),1800)
+ }
+ function decorate(){
+ let d=active();if(!d||!total(d,'bread'))return
+ ink={d,key:'',point:null,pen:null};select='';drag=stream=null;bread.hidden=toolsPanel.hidden=false
+ toolsPanel.innerHTML=btnB('sauce',icon('sauce')+'캐러멜')+btnB('undo','한 획 취소')+btnB('erase','전체 지우기')+btnB('new','새 빵')+btnB('photo','사진 저장')+btnB('done','완성하기','go')
+ foot.innerHTML='<span id="brewTip">캐러멜을 선택한 뒤 빵 위에 그려 줘.</span>';paint();msg('캐러멜을 선택한 뒤 빵 위에 그려 줘.');paintBread()
+ }
+ function paintBread(clean=false){
+ const ctx=bread.getContext('2d');ctx.imageSmoothingEnabled=false
+ ctx.clearRect(0,0,128,128);art(ctx,'bread',0,0,128,128);syrup(ctx,ink.d)
+ if(!clean&&ink.point){let [x,y]=ink.point;rect(ctx,'#a85424',x-1,y-5,2,5);art(ctx,'sauce',x-10,y-31,20,28)}
+ }
+ function draw(e){
+ const b=bread.getBoundingClientRect(),x=Math.round((e.clientX-b.left)*128/b.width),y=Math.round((e.clientY-b.top)*128/b.height)
+ ink.point=[x,y]
+ if(Math.hypot(Math.max(18-x,0,x-109),Math.max(17-y,0,y-88))<=8){
+ if(!ink.stroke){ink.stroke={key:ink.key,pts:[]};ink.d.strokes.push(ink.stroke)}
+ let pts=ink.stroke.pts,prev=pts.at(-1)
+ if(!prev||x!==prev[0]||y!==prev[1])pts.push([x,y])
+ }else ink.stroke=null
+ paintBread()
+ }
+ bread.onpointerdown=e=>{
+ if(!ink?.key||ink.pen!==null||!e.isPrimary)return
+ e.preventDefault();bread.setPointerCapture(e.pointerId);ink.pen=e.pointerId;draw(e)
+ }
+ bread.onpointermove=e=>{if(ink?.pen===e.pointerId)draw(e)}
+ bread.onlostpointercapture=bread.onpointercancel=bread.onpointerup=e=>{if(ink?.pen===e.pointerId){ink.pen=ink.point=ink.stroke=null;paintBread()}}
+ function endArt(){
+ const d=ink.d;d.finished=d.strokes.length>0;d.parts=d.parts.filter(p=>p[0]!=='sauce')
+ if(d.finished)add(d,'sauce')
+ ink=null;bread.hidden=toolsPanel.hidden=true;tabs()
+ }
+ function photo(){
+ paintBread(true);let canvas=document.createElement('canvas');canvas.width=canvas.height=1024
+ let ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.scale(8,8)
+ for(let y=0;y<128;y+=8)for(let x=0;x<128;x+=8)rect(ctx,(x+y)%16?'#e5ab96':'#f6e3bb',x,y,8,8)
+ art(ctx,'plate',0,0,128,128);ctx.drawImage(bread,12,9,104,104)
+ const link=document.createElement('a');link.download='Yeoun-Honeybread.png';link.href=canvas.toDataURL('image/png')
+ popup('내가 꾸민 허니브레드','<img id="breadPhoto" alt="직접 그린 허니브레드"><p>모바일에서는 사진을 길게 눌러 저장할 수도 있어.</p>'+btnB('close','돌아가기'))
+ $('#breadPhoto').src=link.href
+ canvas.toBlob(blob=>{
+ if(!blob||!isLive()||!link.isConnected)return
+ if(photoUrl)URL.revokeObjectURL(photoUrl)
+ link.href=photoUrl=URL.createObjectURL(blob)
+ },'image/png')
+ link.className='saveLink';link.textContent='PNG 다운로드';$('#breadPhoto').after(link)
+ }
+ room.onclick=async e=>{
+ const k=e.target.closest('button')?.dataset.brew;if(!k||lock||drag||ink?.pen!=null)return
+ e.stopPropagation();chime(620,.09)
+ if(k==='exit'){
+ if(!w)return dialog.close()
+ popup('근무를 마칠까?',(practice?'연습을 종료할 수 있어.':'이미 받은 '+w.earned+'코인은 그대로 남아.')+rowB(btnB('close','계속 만들기'),btnB('leave','퇴근하기','go')));return
+ }
+ if(k==='leave'){
+ if(practice||!w)return dialog.close()
+ return trade('cancel',{start:w.start},()=>dialog.close())
+ }
+ if(k==='close'){if(w)sheet.innerHTML='';else intro();return}
+ if(k==='book'&&w)return book()
+ if(k==='help'&&w)return instructions()
+ if(k==='again')return intro()
+ if(k==='learn')return open(true)
+ if(k.startsWith('level')||k.startsWith('practice')){
+ cups=[null,null,null];filter=shot=pitch=milk=0;task=steamTask=null;glass=false
+ if(practice){let id=+k.slice(8);w={list:[id===0?1:id,id===17?1:17,id===2?4:2].map(id=>({id})),start:marketNow(),interval:0,level:1,done:[],index:0,earned:0};return choose(0)}
+ return trade('start',{level:+k.slice(-1)},()=>{w=mstate().work;choose(0);if(!repository.read('barista')){instructions();repository.write('barista',true)}})
+ }
+ if(ink){
+ let d=ink.d
+ if(k==='sauce'){ink.key=k;e.target.closest('button').classList.add('chosen');msg('손가락으로 마음껏 그려 봐!');fx('pump')}
+ if(k==='undo')d.strokes.pop()
+ if(k==='erase')d.strokes=[]
+ if(k==='new'){cups[slot]=newCup('plate');add(active(),'bread');return decorate()}
+ if(k==='photo')return photo()
+ if(k==='done'){if(!d.strokes.length)return msg('캐러멜로 자유롭게 그려 줘.');endArt();return msg('완성! 접시를 종으로 옮기거나 손님에게 전달해 줘.')}
+ if(k.startsWith('order')||k==='stations'){endArt()}else{paintBread();return}
+ }
+ if(!w)return
+ if(k.startsWith('order'))choose(+k.slice(5))
+ if(k==='serve')deliver()
+ if(k==='stations'){board=!board;select='';tabs()}
+ }
+ const items=[]
+ function touch(k,x,y,W,H,label){items.push({k,x,y,W,H,label})}
+ function layout(){
+ items.length=0
+ touch('grinder',4,5,55,102,'그라인더')
+ touch('machine',62,6,86,101,'추출')
+ touch('nozzle',148,6,39,101,'스팀')
+ ;['filter','tamper','shot','pitcher'].forEach((k,j)=>touch(k,3+j*46,124,45,70,brewNames[k]))
+ let keys=board?['plate',...dessert,'sauce']:['hot','ice','scoop','water','milk','soda','berry','lemon','peach','chocolate','vanilla','cream','drizzle','fruit','slice','strawberrySauce']
+ keys.forEach((k,j)=>{
+ const spacing=board?41:36
+ touch(k,192+(j%8)*spacing,1+52*Math.floor(j/8),spacing-1,49,({cake:'딸기케이크',cocoaCake:'초코케이크',bread:'허니빵',strawberrySauce:'딸기소스',peach:'복숭아'})[k]||brewNames[k])
+ })
+ for(let j=0;j<3;j++)touch('seat'+j,192+70*j,114,67,87,'')
+ touch('bell',406,109,69,48,'제공')
+ touch('trash',406,159,69,45,'폐기')
+ }
+ function coords(e){
+ let b=cv.getBoundingClientRect()
+ return [(e.clientX-b.left)*480/b.width,(e.clientY-b.top)*208/b.height]
+ }
+ const hit=([x,y])=>items.find(a=>x>=a.x&&x<a.x+a.W&&y>=a.y&&y<a.y+a.H)?.k||''
+ const seat=k=>k.startsWith('seat')
+ function dest(k){
+ if(k==='filter')return filter===3?'machine':'grinder'
+ if(k==='shot'&&!shot)return 'machine'
+ if(k==='pitcher'&&pitch!==3)return 'nozzle'
+ if(k==='tamper')return 'grinder'
+ if(['machine','grinder','nozzle','bell','trash'].includes(k)||seat(k))return k
+ return 'seat'+slot
+ }
+ function pour(k,j){
+ let d=cups[j]
+ if(!d||d.cup==='plate'||d.parts.length>=64||k==='steam'&&pitch!==3)return
+ stream={k,j,d,time:performance.now(),v:0}
+ }
+ function stopPour(tap=false){
+ if(!stream)return
+ let {k,d,v}=stream;stream=null
+ let target=recipe().need[k]||30
+ if(tap||v<3)v=Math.max(1,target-total(d,k))
+ if(v>0){add(d,k,v,k==='steam'?'frothed':'');if(k==='steam'){pitch=0;milk=0}fx('pour')}
+ }
+ function use(k,to){
+ if(!w||!k||!to)return
+ select=''
+ if(to==='trash'){
+ if(seat(k))slot=+k.slice(4)
+ cups[slot]=null;fx('cup');return msg('비웠어. 새로 만들어 보자!')
+ }
+ if(to==='bell'){if(seat(k))slot=+k.slice(4);return deliver()}
+ if(k==='milk'&&to==='pitcher'&&!steamTask){pitch=1;milk=1;fx('pour');return msg('피처를 스팀 노즐로 옮겨 줘.')}
+ if(to==='nozzle'){
+ if(k==='pitcher'&&pitch===1){pitch=2;fx('attach');return msg('스팀 노즐을 눌러 줘.')}
+ if(pitch===2&&!steamTask){steamTask=performance.now();fx('steam');return}
+ return msg('우유팩을 피처로 옮겨 우유를 담아 줘.')
+ }
+ if(to==='grinder'){
+ if(k==='filter'&&!filter){filter=1;fx('attach');return msg('그라인더를 눌러 원두를 갈아 줘.')}
+ if(filter===1&&!task){task={at:performance.now(),type:'grind',ms:850};fx('grind');return}
+ if(filter===2&&k==='tamper'){filter=3;fx('attach');return msg('필터를 머신으로 옮겨 줘.')}
+ return msg(['필터를 그라인더에 놓아 줘.','분쇄 중','탬퍼로 원두를 눌러 줘.','머신에 장착해 줘.','추출을 마쳐 줘.'][filter])
+ }
+ if(to==='machine'){
+ if(k==='filter'&&filter===3){filter=4;fx('attach');return msg('샷 잔을 머신 아래에 놓아 줘.')}
+ if(k==='shot'&&!shot){glass=true;fx('cup');return msg('추출 버튼을 눌러 줘.')}
+ if(filter===4&&glass&&!task){task={at:performance.now(),type:'shot',ms:1650};fx('shot');return}
+ return msg(filter!==4?'분쇄하고 탬핑한 필터를 장착해 줘.':'빈 샷 잔을 놓아 줘.')
+ }
+ if(!seat(to))return msg('도구를 놓을 곳을 확인해 줘.')
+ slot=+to.slice(4)
+ let d=active()
+ if(seat(k)){
+ let j=+k.slice(4)
+ if(j!==slot){[cups[j],cups[slot]]=[d,cups[j]];fx('cup');return}
+ if(total(d,'bread'))return decorate()
+ return
+ }
+ if(['hot','ice','plate'].includes(k)){
+ if(d)return msg('빈 자리에 놓거나 먼저 폐기해 줘.')
+ cups[slot]=newCup(k);fx('cup');return
+ }
+ if(!d)return msg('먼저 컵이나 접시를 놓아 줘.')
+ if(d.cup==='plate'){
+ if(k==='sauce'&&total(d,'bread'))return decorate()
+ if(!dessert.includes(k)||d.parts.length)return msg('빈 접시에 디저트를 옮겨 줘.')
+ add(d,k);fx('cup');if(k==='bread')decorate();return
+ }
+ if(k==='pitcher')k='steam'
+ if(pourKeys.includes(k)){pour(k,slot);if(!stream)return msg('스팀을 먼저 완료해 줘.');return stopPour(true)}
+ if(k==='shot'){
+ if(!shot)return msg('머신에서 샷을 내려 줘.')
+ shot=0;add(d,k,1,'ground+tamped+extracted');fx('pour');return
+ }
+ if(['scoop','vanilla','cream','drizzle','fruit','slice','strawberrySauce'].includes(k)){
+ add(d,k);fx(k==='scoop'?'scoop':'pump');return
+ }
+ msg('도구와 재료를 확인해 줘.')
+ }
+ cv.onpointerdown=e=>{
+ if(!w||lock||ink||drag||!e.isPrimary)return
+ let xy=coords(e),key=hit(xy);if(!key)return
+ if(key==='grinder'&&filter===3&&xy[1]>54)key='filter'
+ if(key==='nozzle'&&pitch===3&&xy[1]>51)key='pitcher'
+ e.preventDefault();cv.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,key,start:xy,xy,moved:false,t:performance.now()}
+ if(select&&seat(key)&&pourKeys.includes(select))pour(select,+key.slice(4))
+ }
+ cv.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ let xy=drag.xy=coords(e),k=drag.key,to=hit(xy)
+ if(Math.hypot(xy[0]-drag.start[0],xy[1]-drag.start[1])>4)drag.moved=true
+ if(!drag.moved)return
+ if(stream&&to!=='seat'+stream.j)stream=null
+ if(seat(to)&&!stream&&(pourKeys.includes(k)||k==='pitcher'&&pitch===3))pour(k==='pitcher'?'steam':k,+to.slice(4))
+ }
+ cv.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return
+ let {key:k,moved}=drag,to=hit(coords(e));drag=null
+ if(stream){slot=stream.j;select='';stopPour();return}
+ if(moved){if(to)use(k,to);return}
+ if(k==='grinder'&&filter===3&&!select){select='filter';return msg('머신으로 옮겨 줘.')}
+ if(select&&select!==k&&(seat(k)||['machine','nozzle','grinder','pitcher','bell','trash'].includes(k))){use(select,k);return}
+ if(seat(k)||['grinder','machine','nozzle','trash','bell'].includes(k)||select===k||k==='tamper'){use(k,dest(k));return}
+ select=k;msg(brewNames[k]+' 선택 · 놓을 곳을 눌러 줘.')
+ }
+ cv.onpointercancel=cv.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=stream=null}
+ const plank=document.createElement('canvas');plank.width=480;plank.height=208
+ function back(){
+ const ctx=plank.getContext('2d'),b=(...a)=>rect(ctx,...a)
+ b('#f4dab6',0,0,480,208)
+ for(let x=0;x<480;x+=19)b('#e7c5a2',x,0,9,108)
+ for(let y of [49,101]){b('#684238',190,y,290,5);b('#be825b',191,y,289,3);b('#ffdaa1',192,y,288,1)}
+ b(shade,0,105,480,103)
+ for(let j=0;j<4;j++){
+ let y=107+j*25;b('#b37a59',0,y,480,25);b(j%2?'#dfaa77':'#e7b680',0,y,480,24);b('#f5cc92',0,y,480,2)
+ for(let n=0;n<38;n++)b(n%2?'#d49a69':'#edc28b',(n*137+j*91)%480,y+4+n*7%19,n%13+3,1)
+ }
+ b('#674840',0,203,480,5);b('#986043',0,204,480,2)
+ b('#835950',3,124,181,68);b('#bd8c6f',5,126,177,63)
+ for(let x=8;x<181;x+=4)b('#b48268',x,127,1,61)
+ for(let x of [192,262,332]){
+ b('#774d39',x+1,119,66,78);b('#b47b64',x+2,120,64,75);b('#ffe4b8',x+4,122,60,70)
+ for(let j=0;j<58;j+=6)for(let y of [124,189])b('#c89372',x+6+j,y,3,1)
+ }
+ }
+ back()
+ function frame(t){
+ if(!isLive()){if(photoUrl)URL.revokeObjectURL(photoUrl);return}
+ requestAnimationFrame(frame)
+ if(t-last<32)return
+ last=t
+ if(task&&t-task.at>task.ms){
+ if(task.type==='grind'){filter=2;msg('탬퍼를 눌러 원두를 다져 줘.')}
+ else{glass=false;shot=1;filter=0;msg('추출 끝! 샷 잔을 컵으로 옮겨 줘.')}
+ task=null;fx('attach')
+ }
+ if(steamTask&&t-steamTask>1600){steamTask=null;pitch=3;msg('스팀 밀크를 컵으로 옮겨 줘.');fx('attach')}
+ let left=w?Math.max(0,900-Math.floor((marketNow()-w.start)/1000)):0
+ $('#brewScore').innerHTML=w?w.index+' / '+w.list.length+' · '+(practice?'연습':w.earned+' 코인')+'<br>'+(practice?'시간 제한 없음':Math.floor(left/60)+':'+String(left%60).padStart(2,'0')):''
+ if(w&&!practice&&!left&&!lock){if(ink)endArt();finished(w.earned)}
+ let d=active()
+ $('#brewTip').textContent=lock?'주문 확인 중…':ink?'빵 위에 자유롭게 그려 줘.':t<until?tip:d?brewNames[d.cup]+'　'+[...new Set(d.parts.map(p=>p[0]))].map(k=>brewNames[k]+total(d,k)).join(' · '):'컵을 매트로 끌어 놓아 줘.'
+ if(ink){if(t<until)$('#brewTip').textContent=tip;return}
+ if(sheet.innerHTML&&tags)return
+ layout()
+ const box=(...a)=>rect(c,...a)
+ c.imageSmoothingEnabled=false;c.drawImage(plank,0,0)
+ art(c,'grinder',5,10,49,86);art(c,'machine',59,3,125,100)
+ const tool=(k,x,y,W,H,state)=>{if(select===k)box('#fbd58c',x,y,W,H);art(c,k,x,y,W,H,state)}
+ let labelsNew=''
+ const tag=(x,y,s,on=false)=>{labelsNew+='<span class="tag'+(on?' lit':'')+'" style="left:'+x/4.8+'%;top:'+y/2.08+'%">'+s+'</span>'}
+ for(let {x,y,W,H,k,label} of items){
+ const sx=x+W/2
+ if(seat(k)){
+ let j=+k.slice(4),a=cups[j]
+ if(slot===j){box('#627557',x+4,120,59,3);box('#627557',x+4,192,59,3)}
+ if(stream?.j===j){
+ let s=stream
+ let rem=(recipe().need[s.k]||40)-total(a,s.k)
+ const elapsed=t-s.time,goal=Math.max(1,rem)
+ s.v=Math.min(105,Math.round(Math.min(elapsed/17,goal)+Math.max(0,elapsed-goal*17-650)/22))
+ a={...a,parts:[...a.parts,[s.k,s.v]]}
+ tag(sx,114,brewNames[s.k]+' '+s.v+' / '+goal,true)
+ $('#brewTip').textContent='손을 떼면 멈춰요 · '+s.v+' / '+goal
+ box(colors[s.k],sx,124,3,30)
+ }
+ if(a)cup(c,a,x+10,133-(t-(a.touched||-999)<200?2:0),t)
+ else {box('#debb91',sx-6,153,12,2);box('#debb91',sx-1,148,2,12)}
+ if(a&&t-a.touched<420&&['vanilla','drizzle','cream','strawberrySauce','shot'].includes(a.last)){
+ let yy=102+Math.round((t-a.touched)/11)
+ if(a.last==='shot')art(c,'shot',sx-18,102,18,18,{fill:.5})
+ else art(c,a.last,sx-16,98,16,25)
+ box(a.last==='cream'?'#fff6db':a.last==='strawberrySauce'?'#bd5550':'#a46433',sx,yy,3,5)
+ }
+ tag(sx,184,a?brewNames[a.cup]+' '+(j+1):'자리 '+(j+1),slot===j);continue
+ }
+ tag(sx,y+H-4,label,k===select||k==='machine'&&glass||k==='nozzle'&&pitch===2)
+ if(['machine','grinder','nozzle'].includes(k))continue
+ if(k==='filter'){
+ let u=filter===4?90:filter?18:5,v=filter===4?46:filter?63:144
+ if(filter===2&&task===null&&Math.floor(t/480)%2)box('#ffeca2',u+5,v-2,10,2)
+ tool(k,u,v,43,17,{ground:filter>=2,tamped:filter>=3})
+ if(filter)tag(25,151,['','장착','분쇄','장착하기','추출'][filter])
+ }else if(k==='pitcher')tool(k,pitch>=2?143:146,pitch>=2?61:133,36,36,{fill:milk,foam:pitch===3})
+ else if(k==='shot')tool(k,glass?89:101,glass?67:137,27,27,{fill:task?.type==='shot'?(t-task.at)/task.ms:shot})
+ else if(k==='scoop'){art(c,'bin',x+1,y+12,33,26);tool(k,x+6,y+1,28,29)}
+ else if(k==='tamper')tool(k,x+5,134,35,35)
+ else if(k==='bell'||k==='trash')tool(k,sx-17,y,34,34)
+ else if(dessert.includes(k)||['plate','hot','ice'].includes(k))tool(k,sx-17,y+6,34,34)
+ else tool(k,sx-13,y+1,26,38)
+ }
+ if(board){
+ box('#714f44',197,63,277,29);box('#916659',199,65,273,25)
+ tag(335,78,'접시 위에 디저트를 올려 줘  ·  허니브레드는 직접 꾸밀 수 있어')
+ }
+ if(drag&&drag.moved&&drag.key==='filter'&&filter===3)tag(106,12,'장착',true)
+ if(task){
+ let g=task.type==='grind',x=g?28:102
+ for(let i=0;i<8;i++)box(g?'#6a3a24':'#ad622f',x+Math.sin(i+t/40)*(g?4:1),g?53+(t/40+i*2)%13:55+i*2,2,3)
+ box(shade,x-16,7,32,4);box('#c9df96',x-15,8,30*(t-task.at)/task.ms,2)
+ }
+ if(steamTask){for(let i=0;i<8;i++)box('#fff4e8',155+Math.sin(i+t/160)*7,72-(i*5+t/25)%31,4,5);box(shade,142,42,34,4);box('#b3ddb8',143,43,32*(t-steamTask)/1600,2)}
+ if(drag?.moved){
+ let [x,y]=drag.xy,k=drag.key
+ c.save();c.translate(x,y-10);c.globalAlpha=.9
+ if(seat(k))cup(c,cups[+k.slice(4)],-24,-24,t)
+ else if(!['machine','nozzle','grinder','bell','trash'].includes(k)){
+ if(stream)c.rotate(-1.1)
+ art(c,k,-15,-23,31,35,{fill:1,ground:filter>1})
+ }
+ c.restore()
+ }
+ if(flash>t)tag(427,98,'고마워요!',true)
+ if(labelsNew!==tags){labels.innerHTML=tags=labelsNew}
+ }
+ dialog.oncancel=e=>{if(!room.isConnected)return;e.preventDefault();if(sheet.innerHTML&&w)sheet.innerHTML='';else if(!w)dialog.close();else tickets.querySelector('[data-brew=exit]').click()}
+ if(w)choose(pending()[0]);else intro()
+ requestAnimationFrame(frame)
+ }
+ return {open}
+})()
+
 
 const parts='몸체 얼굴 귀 눈 코 입 수염 볼터치 무늬 꼬리 털 액세서리 색상'.split(' ')
 const styles=[
@@ -3086,12 +3920,13 @@ function walkFrame(t,dt){
   for(let i=-1;i<=1;i++){let x=p.x+i*16*k,y=p.y-k*(30-i*i*10);c.strokeText('✦',x,y);c.fillText('✦',x,y)}
  }
  let label=offer()[1]||''
- const extra=member&&!host?ecoNearby():null,key=label+(extra?.join()||'')
+ const extra=!host&&(member||w.area==="cafe")?ecoNearby():null,key=label+(extra?.join()||'')
  if(w.label!==key){$('#prompt').innerHTML=(extra?eb(extra[0],extra[1],true):'')+(label?btn('near',label,'enter'):'');w.label=key}
  let r=region()
  if(r!==w.region){$('#region').textContent=r==='visit'?'함께하는 집':village[r][0];w.region=r;if(r==='forest')song(1047,1318,1175)}
  if(w.until&&t>w.until){$('#guide').textContent='';w.until=0}
 }
+
 
 
 </script><script>
