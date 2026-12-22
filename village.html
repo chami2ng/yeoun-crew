@@ -425,6 +425,18 @@ body:where(:not(:has(#game.home))) dialog{background:#f9edd6;border:3px solid #7
 
 #game.walk #scenery[data-room]{image-rendering:auto}
 
+
+#game.title>.playWide{position:absolute;left:max(3%,var(--safe));top:max(4%,env(safe-area-inset-top));z-index:4;min-height:38px;font-size:clamp(13px,2.2dvh,17px)}
+.rotateHelp{font-size:14px;line-height:1.55;white-space:normal;padding:14px;border:2px solid #986252;border-radius:18px;background:#fff8e9;color:#633f38}
+#game>.rotateHelp{position:absolute;z-index:99;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,90%);max-height:80%;overflow:auto}
+.rotateHelp button{display:block;margin:10px auto 0}
+@media(orientation:portrait){
+ #game.title .brand{width:min(63cqh,92vw);top:27%}
+ #game.title .hero{width:min(31cqh,55vw)}
+ #game.title .main{min-width:0;max-width:92vw;font-size:min(5vw,22px)}
+ #game.title .line .secondary{padding-inline:10px;font-size:14px}
+ #game.title .start{width:100%}
+}
 </style><body><script>window.crewGame="pages"</script><script src="client.js?v=ride13"></script><main id="game"><div class="loading">✦　여우닝이 오는 중　✦</div></main><dialog></dialog><script>
 const parts='몸체 얼굴 귀 눈 코 입 수염 볼터치 무늬 꼬리 털 액세서리 색상'.split(' ')
 const styles=[
@@ -2503,11 +2515,15 @@ function backdrop(el,file){
  if($('.door'))Object.assign($('.door').style,{left:x+w*.73+'px',top:h*.12+'px',width:w*.17+'px',height:h*.34+'px'})
 }
 function sceneFit(){
+ if(!game.clientWidth||!game.clientHeight)return
+ if(game.clientWidth>game.clientHeight)document.querySelector('.rotateHelp')?.remove()
+ if(screen==='title'&&!game.querySelector('.playWide'))game.insertAdjacentHTML('beforeend',B('wide','가로 모드로 플레이','playWide'))
  if(screen==='editor')$('.stage').style.backgroundImage='url('+vintageRoom('studio').toDataURL()+')'
  if(['title','welcome','home'].includes(screen))backdrop(game.firstChild,screen==='home'?'room':'sky')
  if(screen==='walk'&&trip?.world?.isConnected)fitWorld()
 }
 function fitWorld(){
+ if(!game.clientWidth||!game.clientHeight)return
  let w=trip,r=game.clientWidth/game.clientHeight
  w.vw=w.inside?Math.max(480,270*r):Math.min(1800,270*r);w.vw=Math.min(w.inside?Infinity:Math.min(1800,940*r),w.vw/(w.zoom||1));w.vh=w.vw/r
  let scale=Math.min(2.75,game.clientWidth*devicePixelRatio/w.vw)
@@ -2515,7 +2531,78 @@ function fitWorld(){
  if(w.inside)backdrop(w.world,w.area==='visit'?'room':w.area)
  track(1)
 }
-window.addEventListener('resize',sceneFit)
+// Rotation is driven by the viewport, including on installed Android apps.
+function syncViewport(){
+ const vv=window.visualViewport
+ const keyboard=document.activeElement?.matches('input,textarea,[contenteditable=true]')
+ const visual=vv && !keyboard && Math.abs(vv.scale-1)<.01 && vv.width>0 && vv.height>0 && (vv.width>vv.height)===(innerWidth>innerHeight)
+ const width=Math.round(visual?vv.width:innerWidth),height=Math.round(visual?vv.height:innerHeight)
+ if(width<1||height<1)return
+ game.style.width=width+'px'
+ game.style.height=height+'px'
+}
+let layoutFrame=0,layoutTimer,layoutLate,layoutKey=''
+function queueLayout(){
+ if(layoutFrame)return
+ layoutFrame=requestAnimationFrame(()=>{
+  layoutFrame=0
+  syncViewport()
+  const key=[game.clientWidth,game.clientHeight,devicePixelRatio,screen].join('/')
+  if(key===layoutKey||!game.clientHeight||!game.clientWidth)return
+  layoutKey=key
+  if(screen==='walk'&&trip){
+   trip.joy=[0,0]
+   const knob=$('#stick span')
+   if(knob)knob.style.transform=''
+  }
+  sceneFit()
+ })
+}
+function settleLayout(){
+ queueLayout()
+ clearTimeout(layoutTimer);clearTimeout(layoutLate)
+ layoutTimer=setTimeout(queueLayout,140)
+ layoutLate=setTimeout(queueLayout,650)
+}
+for(const name of ['resize','orientationchange','pageshow','focusout'])window.addEventListener(name,settleLayout)
+window.visualViewport?.addEventListener('resize',settleLayout)
+window.screen?.orientation?.addEventListener?.('change',settleLayout)
+document.addEventListener('fullscreenchange',()=>{
+ settleLayout()
+ const button=dialog.querySelector('[data-id="v:fs"]')
+ if(button)button.textContent=document.fullscreenElement?'전체 화면 해제':'전체 화면'
+})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)settleLayout()})
+const wideQuery=window.matchMedia?.('(orientation: landscape)')
+if(wideQuery?.addEventListener)wideQuery.addEventListener('change',settleLayout)
+else wideQuery?.addListener?.(settleLayout)
+if(window.ResizeObserver)new ResizeObserver(queueLayout).observe(document.documentElement)
+syncViewport()
+function rotateHelp(){
+ if(innerWidth>innerHeight)return
+ const box=dialog.open?dialog.querySelector('.settings'):game
+ if(!box||box.querySelector('.rotateHelp'))return
+ const note=document.createElement('div')
+ note.className='rotateHelp'
+ note.setAttribute('role','status')
+ note.textContent='휴대폰의 자동 회전을 켜고 가로로 돌려 줘. 아이폰은 세로 방향 잠금을 풀어 줘. 카카오톡에서는 메뉴에서 외부 브라우저로 열기를 선택해 줘.'
+ const close=document.createElement('button')
+ close.type='button';close.textContent='확인'
+ close.onclick=e=>{e.stopPropagation();note.remove()}
+ note.append(close);box.prepend(note)
+}
+async function playWide(){
+ const attempt=async fn=>{try{await Promise.race([fn(),new Promise(done=>setTimeout(done,1300))])}catch{}}
+ const el=document.documentElement,orientation=window.screen?.orientation
+ if(!document.fullscreenElement&&document.fullscreenEnabled!==false&&el.requestFullscreen)
+  await attempt(()=>el.requestFullscreen())
+ if(orientation?.lock)await attempt(()=>orientation.lock('landscape'))
+ settleLayout()
+ setTimeout(()=>{
+ if(innerWidth>innerHeight)toast(document.fullscreenElement?'가로 전체 화면으로 플레이 중이야.':'가로 화면으로 플레이 중이야.')
+ else rotateHelp()
+ },700)
+}
 const fsBtn=()=>document.fullscreenEnabled?B('fs',document.fullscreenElement?'전체 화면 해제':'전체 화면'):''
 function enhanceSettings(only){
  let panel=$('.settings')
@@ -2526,7 +2613,7 @@ function enhanceSettings(only){
  for(let el of panel.querySelectorAll('p,input,[data-id=import],[data-id=delete]'))el.remove()
  panel.insertAdjacentHTML('beforeend',B('me','내 주민 카드')+B('people','친구와 주민')+B('mail','알림함')+(member.admin?B('admin','마을 관리'):'')+B('logout','로그아웃'))
  }
- panel.insertAdjacentHTML('beforeend',fsBtn()+B('studio','여운 홈페이지')+(guest?B('gate','여운 로그인'):''))
+ panel.insertAdjacentHTML('beforeend',B('wide','가로 모드로 플레이')+fsBtn()+B('studio','여운 홈페이지')+(guest?B('gate','여운 로그인'):''))
 }
 function gate(){
  if(member&&host)return endVisit()
@@ -2708,6 +2795,7 @@ function onlineAction(key){
  handleUI(...key.split(':').slice(1)).catch(e=>toast(e.message));return true
 }
 async function handleUI(k,b,n,kind){
+ if(k==='wide')return playWide()
  if(k==='fs')return document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
  if(k==='gate'){save=null;return boot()}
  if(k==="guest"){guest=true;save=localData();return save?title():editor(false)}
