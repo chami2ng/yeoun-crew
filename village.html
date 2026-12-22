@@ -564,6 +564,66 @@ dialog:has(#brewRoom){position:fixed;inset:0;margin:0;border:0;border-radius:0;b
 #game.home :is(#use6,#edit6) .pink{background:#f4b7a2;color:#60362d;text-shadow:none}
 #game.home.visit6[data-mode]:not([data-mode=""]) #talkPanel{display:none}
 #game.home .dock{bottom:max(1%,var(--edge))}
+#game.home{background:#e5d2cf!important}
+#game.home.night:after{opacity:0}
+#game.home.arriving #sheet{visibility:hidden}
+#game.home:is([data-mode=food],[data-mode=wash],[data-mode=sleep],[data-mode=stroke],[data-mode=ball],[data-mode=toy],[data-mode=games]) :is(header,.meters){display:none}
+#game.home :is(header,.meters,.dock,#tool6,#sheet,#use6) button{border:1.5px solid #a67568;box-shadow:0 2px #905f5540;background:#fff8ecf5;color:#68453f;text-shadow:none}
+#game.home :is(header,.meters){top:max(1.6cqh,env(safe-area-inset-top));gap:5px}
+#game.home header button{height:clamp(34px,5.6cqh,40px);min-height:0;font-size:clamp(12px,1.5cqw,15px);padding:3px 8px}
+#game.home header .round{width:clamp(34px,5.6cqh,40px);padding:6px}
+#game.home :is(header,.meters) img{width:clamp(19px,4.1cqh,27px);height:auto}
+#game.home .meters{width:min(39%,440px)}
+#game.home .meter{height:clamp(30px,5.4cqh,37px);padding:2px 6px;gap:3px}
+#game.home .meter span{height:6px}
+#game.home .identity b{font-size:11px}
+#game.home .dock{bottom:max(1.4cqh,env(safe-area-inset-bottom));gap:clamp(4px,.55cqw,9px);width:max-content;left:50%;right:auto;translate:-50% 0}
+#game.home .dock button{width:clamp(45px,7cqw,70px);height:clamp(42px,10cqh,61px);min-height:0;border-radius:13px;font-size:clamp(10px,1.35cqw,13px);gap:1px}
+#game.home .dock :is(img,svg){width:clamp(21px,5.5cqh,34px);height:clamp(21px,5.5cqh,34px)}
+#game.home .dock .villageBtn{background:#e6efcf;width:clamp(70px,11cqw,99px)}
+#game.home #stick{width:clamp(72px,19cqh,116px);opacity:.69;bottom:max(3%,var(--edge));border-width:2px}
+#game.home #stick:active{opacity:.95}
+#game.home #tool6{top:17%;gap:5px;right:max(1.3%,var(--safe))}
+#game.home #tool6 button{padding:3px 6px;font-size:11px;min-height:34px;border-radius:12px;gap:3px}
+#game.home #tool6 svg{width:18px;height:18px}
+#game.home #use6{bottom:9%}
+#game.home #use6 button,#game.home #sheet button:is(.on,.wake){background:#ffc9bc}
+#game.home #sheet{max-height:80%;padding:7px;border-radius:16px;border:1.5px solid #a97669;box-shadow:0 3px #73453730;background:#fff8ebf7;overscroll-behavior:contain}
+#game.home #sheet:empty{display:none}
+#game.home #sheet .caption{font-size:clamp(12px,1.4cqw,15px);min-height:31px;padding-left:4px}
+#game.home #sheet .dismiss{width:30px;height:30px;min-height:30px;right:4px;top:5px}
+#game.home:is([data-mode=wash],[data-mode=food]) #sheet{top:50%;width:clamp(206px,28cqw,327px);right:max(2%,var(--safe));left:auto;max-height:92%;touch-action:pan-y}
+#game.home.careLeft:is([data-mode=wash],[data-mode=food]) #sheet{left:max(2%,var(--safe));right:auto}
+#game.home #sheet :is(.row,.foods){margin:4px 0;gap:4px}
+#game.home #sheet :is(.row,.foods) button{min-height:39px;padding:4px 1px;font-size:clamp(10px,1.28cqw,13px);border-radius:10px;line-height:1.15;white-space:normal}
+#game.home #sheet .foods button{touch-action:none}
+#game.home #sheet .foods button span{font-size:inherit}
+#game.home #sheet .foods b{font-size:11px}
+#game.home #sheet :is(.foods,.row) img{width:clamp(22px,6cqh,38px);height:auto}
+#game.home #sheet .refill{font-size:11px;min-height:29px;padding:3px;margin:2px}
+#game.home #sheet small{font-size:11px}
+#game.home:is([data-mode=sleep],[data-mode=games],[data-mode=stroke],[data-mode=toy],[data-mode=ball]) #sheet{width:max-content;max-width:79%;bottom:max(3%,var(--edge));padding:5px 10px}
+#game.home[data-mode=sleep] #sheet:not(:empty){display:flex;align-items:center;gap:10px}
+#game.home[data-mode=sleep] #sheet .caption{padding:0 4px}
+#game.home #sheet .wake{font-size:13px;margin:0;min-height:34px;padding:4px 14px}
+#game.home .suds{position:absolute;inset:0}
+#game.home .suds :is(.foam,.pop){width:clamp(9px,3cqh,20px);height:clamp(9px,3cqh,20px)}
+#game.home .snore{font-size:clamp(15px,4cqh,30px);color:#65557b;text-shadow:1px 1px white}
+#game.home.atTable[data-mode=food] .bite{opacity:0;display:none}
+#game.home #sheet .row button{min-width:55px}
+@media(max-height:440px){
+ #game.home #tool6 button{padding:3px;min-height:33px;font-size:10px}
+ #game.home #tool6 svg{width:14px;height:14px}
+ #game.home #use6{bottom:12%}
+ #game.home #sheet .caption{font-size:11px}
+}
+@media(max-aspect-ratio:4/3){
+ #game.home #stick{bottom:16%;width:16cqw}
+ #game.home .dock button{width:11cqw}
+ #game.home .dock .villageBtn{width:16cqw}
+ #game.home #tool6{top:10%}
+}
+
 
 
 </style><body><script>window.crewGame="pages"</script><script src="client.js?v=ride13"></script><main id="game"><div class="loading">✦　여우닝이 오는 중　✦</div></main><dialog></dialog><script>
@@ -1921,7 +1981,7 @@ function tone(c,d=0){
  return shades.get(k)
 }
 const heart=['##.##','#####','.###.','..#..'],star=['..#..','..#..','#####','.###.','.#.#.']
-function render(canvas,a,dir=0,t=0,walk=false,mood='',focus=-1){
+function render(canvas,a,dir=0,t=0,walk=false,mood='',focus=-1,pose6=''){
  const g=canvas.getContext('2d'),{p,c}=a,O='#50384a',W='#fffef4',side=dir%2,back=dir===2
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,52,52)
  if(dir===1)g.setTransform(-1,0,0,1,52,0)
@@ -1934,9 +1994,9 @@ function render(canvas,a,dir=0,t=0,walk=false,mood='',focus=-1){
  r.forEach((v,j)=>{let l=Array.isArray(v)?v[0]:-v,h=Array.isArray(v)?v[1]:v
  for(let i=l;i<=h;i++)dot(x+i,y+j,paint?.(i,j,l,h)||tone(col,j>=r.length-2||i===h?-31:i===l||j===0?23:0))})
  }
- let beat=Math.floor(t/150)%4,step=walk?[0,1,0,-1][beat]:0,sit=['sit','sleep','yawn'].includes(mood)
+ let beat=Math.floor(t/150)%4,step=walk?[0,1,0,-1][beat]:0,sit=['chair','sofa','bench','desk','plush','table'].includes(pose6)||['sit','sleep','yawn'].includes(mood)
  let b=p[0],r=[7,9,8,8,6,6][b],x=25,y=17+[0,0,1,0,-2,2][b]+(sit?3:0)+(walk?-Math.abs(step):t%2100>1340?1:0)
- if(mood==='sleep')y+=Math.round(Math.sin(t/550))
+ if(pose6==='bed')y-=3; if(mood==='sleep')y+=Math.round(Math.sin(t/550))
  if(mood==='wiggle')x+=Math.round(1.6*Math.sin(t/50))
  const tail=()=>{
  layer=9
@@ -1991,7 +2051,7 @@ function render(canvas,a,dir=0,t=0,walk=false,mood='',focus=-1){
  let blush=[[],['.##.','####','####','.##.'],['.###.','#####','.###.'],['.#.#.','#.#..'],['..#..','.###.','#####','.###.'],heart][mood==='love'?1:p[7]]
  stamp(B-2,y+12,blush,p[7]===4?tone(c[14],46):c[14])
  layer=3
- let closed=t%3750>3595||['sleep','yawn','wash'].includes(mood)
+ let closed=(pose6==='table'&&mood==='chew'&&beat===1)||t%3750>3595||['sleep','yawn','wash'].includes(mood)
  let eye=closed?9:['happy','hello','clap','love'].includes(mood)?8:mood==='puff'?0:mood==='spark'?6:p[3]===7?s<0?1:8:p[3]
  let ink=c[dir===1?s===1?9:10:s===1?10:9]
  let eyes=[['.##.','####','####','####','.##.'],['.###.','#ww##','#ww##','#####','#++#w','.+++.'],['##','##'],['#####','.###.','..++.' ],['###..','#w##.','####.','.++##'],['...##','.###.','#w##.','###+.','.++..'],['.###.','##ww#','#www#','#####','#+#w#','.+++.'],[],['.###.','#...#'],['####']]
@@ -2027,6 +2087,7 @@ function render(canvas,a,dir=0,t=0,walk=false,mood='',focus=-1){
  if(p[11]===6)shape(x,y-6,[3,5,6,6,6,6,8,8],A,(i,j)=>j===4?W:null)
  if(a.wear?.length)ecoWear(canvas,a,dir,t,walk,mood)
 }
+
 
 
 </script><script>
@@ -2395,6 +2456,7 @@ function levelUp(level){
  let born=save.life.born;setTimeout(()=>{if(screen!=='home'||save.life.born!==born)return;if(!save.life.sleeping){react('happy',true);jump()}song(523,659,784,1047,1318);toast('✦  레벨 '+level+' 달성!  ✦')},locked?1500:400)
 }
 function jump(){
+ House.bounce()
  $('#pet').animate([{translate:'0 0'},{translate:'0 -12%'},{translate:'0 0'},{translate:'0 -7%'},{translate:'0 0'}],{duration:670})
 }
 function mountRoom(){
@@ -2454,7 +2516,7 @@ function inventory(i){
 function refill(){return save.life.refill>=dayKey(Date.now())?'<small>오늘 보충 완료 · 한국 시간 자정에 다시 만나!</small>':btn('refill',pic(19)+'오늘의 무료 보충 · 음식과 비누 각 1개','refill')}
 function foodList(){
  let l=save.life
- panel(choice<0?'먹이를 끌어오거나 고른 뒤 여우닝을 톡!':itemNames[choice]+' · 포만감 +'+balance.foods[choice]+'　여우닝을 눌러 줘','<div class="foods">'+itemNames.slice(0,7).map((n,i)=>'<button data-id="snack'+i+'" '+(l.bag[i]?'':'disabled')+' class="'+(i===choice?'on':'')+'">'+pic(i)+'<span>'+n+'</span><b>×'+l.bag[i]+'</b></button>').join('')+'</div>'+refill())
+ panel(choice<0?'음식을 끌거나 고른 뒤 여우닝을 톡!':itemNames[choice]+' · 포만감 +'+balance.foods[choice]+'　여우닝을 톡!','<div class="foods">'+itemNames.slice(0,7).map((n,i)=>'<button data-id="snack'+i+'" '+(l.bag[i]?'':'disabled')+' class="'+(i===choice?'on':'')+'">'+pic(i)+'<span>'+n+'</span><b>×'+l.bag[i]+'</b></button>').join('')+'</div>'+refill())
 }
 function feel(type,ms=1500){mood=type;until=clock()+ms;last=clock();angle=0}
 function eat(i){
@@ -2462,7 +2524,7 @@ function eat(i){
  if(save.life.stats[0]>=balance.full){feel('pout');toast('배가 빵빵해! 조금 있다 먹을래.');return}
  locked=true
  if(!act(i===11?'meal':'feed',i)){locked=false;return}
- choice=-1;foodList();feel('chew',1320)
+ House.bite(i);choice=-1;foodList();feel('chew',1320)
  $('#animal').insertAdjacentHTML('beforeend',i===11?plate(i).replace('econIcon','px bite'):pic(i,'bite'))
  for(let j=0;j<3;j++)later(()=>song(415+j*60,620+j*45),j*390)
  later(()=>{$('.bite')?.remove();locked=false;react('happy',true);toast('냠냠! 포만감 '+Math.round(save.life.stats[0]))},1330)
@@ -2481,7 +2543,7 @@ function washTools(){
 let lastBubble=0
 function rub(x,y,dist,dt){
  if(!tool||locked||!dist)return
- progress+=Math.min(dist/64,Math.min(dt,125)/2300)
+ progress+=Math.min(dist/28,Math.min(dt,125)/1800+dist/95)
  let bin=$('.suds')
  if(clock()-lastBubble>85){
  lastBubble=clock()
@@ -2490,7 +2552,7 @@ function rub(x,y,dist,dt){
  let a=[...bin.querySelectorAll('.foam')].sort((a,b)=>Math.hypot(parseFloat(a.style.left)-x,parseFloat(a.style.top)-y)-Math.hypot(parseFloat(b.style.left)-x,parseFloat(b.style.top)-y))[0]
  if(a){a.className='pop';later(()=>a.remove(),200)}
  }
- let f=document.createElement('span');f.className=['foam','drip','glint'][bathStep];place(f,x,y);bin.append(f)
+ let f=document.createElement('span');f.className=['foam','drip','glint'][bathStep];place(f,x,Math.max(y,pos[1]-8));bin.append(f)
  if(bathStep)later(()=>f.remove(),470)
  if(bin.childElementCount%4===0)chime([880,740,1047][bathStep],.1)
  }}
@@ -2631,6 +2693,7 @@ window.addEventListener('storage',e=>{
  if(!fresh||valid(fresh)){baseline=JSON.stringify(fresh);save=fresh;title();toast('다른 창의 저장 내용을 불러왔어.')}
  }
 })
+
 
 
 
@@ -4653,26 +4716,54 @@ function drawSpeech(c,t){
 const themes6=['코티지','딸기우유','빈티지 서재','내추럴','밤하늘']
 const rooms6=['거실','침실','주방','욕실','서재','테라스','정원','별채'],limits6=[0,1,2,4,6,8]
 const types6={
+tea:['티 테이블',50,18,60],sidebox:['협탁',38,20,55],rail:['수건 선반',52,0,45],partition:['살창 가림막',10,65,60],mat:['꽃자수 매트',68,34,35],vines:['덩굴 선반',62,0,40],china:['찻잔 세트',24,12,25],hanger:['원피스 행거',56,20,100],
 bed:['침대',64,58,250,'수면'],tub:['욕조',76,35,200,'목욕'],sofa:['소파',84,26,220,'앉기'],chair:['의자',36,20,65,'앉기'],bench:['정원 벤치',84,23,150,'앉기'],rug:['러그',104,62,90,'쉬기'],plush:['인형',30,16,55,'포옹'],cushion:['방석',34,20,40,'앉기'],
 table:['식탁',76,28,130,'식사'],desk:['책상',76,26,140,'독서'],dresser:['수납장',60,22,120,'보관함'],vanity:['화장대',60,22,200,'꾸미기'],shelf:['책장',60,22,180,'독서'],mirror:['거울',38,14,85,'외형 확인'],fridge:['냉장고',44,23,180,'음식 보기'],stove:['조리대',60,22,150,'음식 보기'],scope:['망원경',42,22,170,'별 보기'],basket:['바구니',28,15,40],books:['책 더미',24,12,35,'독서'],typewriter:['타자기',30,14,85],toy:['장난감',26,14,50,'놀이'],
 window:['창문',76,0,80,'밖 구경'],curtain:['커튼',84,0,60,'열고 닫기'],lamp:['조명',32,14,70,'스위치'],plant:['화분',34,14,45,'물 주기'],flowers:['꽃병',26,12,45,'물 주기'],frame:['액자',34,0,45],clock:['시계',32,0,55],star:['별 장식',40,0,55],tree:['정원수',60,24,130],wall:['벽지',0,0,90],floor:['바닥재',0,0,95]}
-const side6=['chair','bench','sofa','desk','table'],small6=['plant','flowers','lamp','books','toy','typewriter','basket','plush'],sku6=o=>o.k+o.t
-function first6(){
+const side6=['chair','bench','sofa','desk','table'],small6=['china','plant','flowers','lamp','books','toy','typewriter','basket','plush'],sku6=o=>o.k+o.t
+function legacy6(){
  let placed=[['window',100,-8],['curtain',100,-8],['window',302,-8],['curtain',302,-8],['frame',200,-8],['bed',86,74],['lamp',138,48],['plant',26,48],['dresser',202,36],['tub',347,60],['flowers',282,45],['rug',112,167],['sofa',98,135],['table',302,143],['chair',302,178],['basket',38,171]].map(([k,x,y])=>({k,x,y,t:0,r:0,room:0,on:k==='lamp'}))
  let owned={floor0:1,wall0:1}
  for(let o of placed)owned[sku6(o)]=(owned[sku6(o)]||0)+1
  return {level:1,owned,placed,walls:[],floors:[],favs:[],edit:0}
 }
+function first6(){
+ const placed=[
+ ['window',7,-8],['curtain',7,-8,1],['window',211,-8],['curtain',211,-8,3],['frame',-54,-8],
+ ['bed',10,76],['lamp',66,25],['plant',-60,96,3],['dresser',303,35],['tub',430,60],['flowers',325,113,1],
+ ['rug',139,111,1],['sofa',139,54,3],['table',302,143],['chair',302,97],['basket',-54,161],
+ ['sidebox',66,51],['mat',10,97,3],['hanger',-56,39],['shelf',230,47],
+ ['vines',101,-8],['clock',155,-8],['star',305,-8,4],['rail',426,-8],
+ ['tea',135,96],['china',135,77],['plush',65,116],['plant',195,81],
+ ['partition',361,68],['mat',428,84,1],['plant',381,89],['mat',200,203,3],
+ ['bench',51,194,1],['flowers',112,187],['books',285,57],['rug',302,171,3],
+ ['stove',392,182],['fridge',456,180,3],['tree',-53,195]
+ ].map(([k,x,y,t=0])=>({k,x,y,t,r:0,room:0,on:k==='lamp'}))
+ const owned={floor0:1,wall0:1}
+ for(let o of placed)owned[sku6(o)]=(owned[sku6(o)]||0)+1
+ for(let [k,n] of Object.entries(legacy6().owned))owned[k]=Math.max(owned[k]||0,n)
+ return {level:1,placed,owned,walls:[],floors:[],favs:[],edit:0,style:2}
+}
+function upgrade6(h){
+ if(!h)return first6()
+ if(h.style===2)return h
+ let d=first6(),old=legacy6()
+ if(!h.edit&&JSON.stringify(h.placed)===JSON.stringify(old.placed))h.placed=d.placed
+ for(let [k,n] of Object.entries(d.owned))h.owned[k]=(h.owned[k]||0)+n-(old.owned[k]||0)
+ h.style=2
+ return h
+}
+function cloth6(o){return ['mat','rug'].includes(o.k)}
 function dims6(o){return o.r?[o.k==='chair'?36:44,o.k==='chair'?20:54]:types6[o.k].slice(1,3)}
-function top6(o,list){return small6.includes(o.k)&&list.find(p=>p.room===o.room&&['table','desk'].includes(p.k)&&Math.abs(p.x-o.x)<=dims6(p)[0]/2-10&&Math.abs(o.y-p.y+(p.r?47:30))<=8)}
+function top6(o,list){return small6.includes(o.k)&&list.find(p=>p.room===o.room&&['table','desk','tea','sidebox'].includes(p.k)&&Math.abs(p.x-o.x)<=dims6(p)[0]/2-10&&Math.abs(o.y-p.y+(p.r?47:p.k==='tea'?19:p.k==='sidebox'?26:30))<=8)}
 function fits6(o,list){
  const [w,h]=dims6(o)
- if(o.x<w/2||o.x>400-w/2||!w||o.y>204)return false
+ if(o.x<-88+w/2||o.x>488-w/2||!w||o.y>204)return false
  if(!h)return o.y===-8&&!list.some(p=>p!==o&&o.room===p.room&&!dims6(p)[1]&&(o.k==='curtain')===(p.k==='curtain')&&Math.abs(p.x-o.x)<(w+dims6(p)[0])/2)
- if(o.y<h||o.y>165&&Math.abs(o.x-200)<w/2+24)return false
+ if(o.y<h||!cloth6(o)&&o.y>165&&Math.abs(o.x-200)<w/2+24)return false
  const up=top6(o,list)
  return !list.some(p=>{
- if(o===p||p.room!==o.room||!dims6(p)[1]||(o.k==='rug')!==(p.k==='rug'))return false
+ if(o===p||p.room!==o.room||!dims6(p)[1]||cloth6(o)!==cloth6(p))return false
  let above=top6(p,list)
  if(up===p||above===o)return false
  const [a,b]=dims6(p)
@@ -4680,9 +4771,9 @@ function fits6(o,list){
  })
 }
 function pass6(x,y,list){
- return x>=8&&x<=392&&y>=6&&y<=204&&!list.some(p=>{
+ return x>=-78&&x<=478&&y>=6&&y<=204&&!list.some(p=>{
  let [w,h]=dims6(p)
- return h&&p.k!=='rug'&&Math.abs(x-p.x)<w/2+4&&y>p.y-h-3&&y<p.y+3&&!top6(p,list)})
+ return h&&!cloth6(p)&&Math.abs(x-p.x)<w/2+7&&y>p.y-h-3&&y<p.y+3&&!top6(p,list)})
 }
 function order6(h,q,cfg,assert){
  assert(q.edit===h.edit,'집이 변경됐어. 다시 불러와 줘.')
@@ -4714,6 +4805,7 @@ function order6(h,q,cfg,assert){
  return 0
 }
 
+
 // Little Home · background and wall atlas, all coordinates in scene pixels
 function shell6(c,W,H,wall=0,floor=0,outdoor=false){
  if(typeof document!=='undefined'){
@@ -4728,7 +4820,7 @@ function shell6(c,W,H,wall=0,floor=0,outdoor=false){
   c.drawImage(img,-12,-94)
  }else paint(c)
  function paint(g){
- const r=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)},ink='#583c38',dark='#865447',wood='#bc8261',trim='#deb18c',ivory='#ffedcd'
+ const r=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)},ink='#775054',dark='#aa7872',wood='#c38f80',trim='#e1b7a4',ivory='#ffedcd'
  const mid=Math.floor(W/2)
  let seed=7479
  const rand=n=>{seed=(1664525*seed+1013904223)>>>0;return Math.floor(n*seed/4294967296)}
@@ -4760,7 +4852,7 @@ function shell6(c,W,H,wall=0,floor=0,outdoor=false){
   if(i%13===0){r(x+1,y-1,3,5,'#fff4cf');r(x,y,5,3,'#fff4cf');r(x+2,y+1,2,2,'#ecb476')}
  }
  }else{
- const wp=[['#f3d4bb','#f8dfc7','#e7bda6','#e29989'],['#f2b9b2','#ffd3c6','#e5a29f','#bf737a'],['#ac8170','#ba8e76','#9a695c','#865346'],['#d1d7b4','#e7e5c8','#bfc6a4','#95ab89'],['#676782','#7a7993','#5b536e','#f7dcad']][wall]||['#efd0b8','#ffddca','#dfae99','#db9284']
+ const wp=[['#f6ded4','#ffefe0','#e8c4bd','#da9792'],['#f2b9b2','#ffd3c6','#e5a29f','#bf737a'],['#ac8170','#ba8e76','#9a695c','#865346'],['#d1d7b4','#e7e5c8','#bfc6a4','#95ab89'],['#676782','#7a7993','#5b536e','#f7dcad']][wall]||['#efd0b8','#ffddca','#dfae99','#db9284']
  r(0,-82,W,82,wp[0])
  for(let i=0;i<W;i+=18){
   r(i,-82,7,82,wp[1]);r(i+7,-82,1,82,wp[2]);r(i+14,-82,1,82,wp[2])
@@ -4777,7 +4869,7 @@ function shell6(c,W,H,wall=0,floor=0,outdoor=false){
   r(i+4,-74,2,1,trim);r(i+8,-72,2,1,trim);r(i+12,-74,2,1,trim)
  }
  r(0,-9,W,9,dark);r(0,-8,W,6,trim);r(0,-8,W,2,ivory);r(0,-4,W,1,ivory)
- const fp=[['#f3d4af','#ebcaa4','#f6d9b8','#d5aa83','#ffe3c1'],['#ffe5d1','#fbdac9','#f7d3c2','#eabca7','#ffefdc'],['#bc865f','#c89268','#b47b59','#875847','#db9f72'],['#e8d9bf','#f2e4c9','#edddc1','#cbbda4','#fff2d8'],['#cab6b3','#d5c6bf','#c6b3b1','#ad9396','#efdad0']][floor]||['#f3d4af','#ebcaa4','#f6d9b8','#d5aa83','#ffe3c1']
+ const fp=[['#eedac9','#e5cdbd','#f4e1d0','#cdaea2','#fff3e0'],['#ffe5d1','#fbdac9','#f7d3c2','#eabca7','#ffefdc'],['#bc865f','#c89268','#b47b59','#875847','#db9f72'],['#e8d9bf','#f2e4c9','#edddc1','#cbbda4','#fff2d8'],['#cab6b3','#d5c6bf','#c6b3b1','#ad9396','#efdad0']][floor]||['#f3d4af','#ebcaa4','#f6d9b8','#d5aa83','#ffe3c1']
  for(let y=0;y<H;y+=16){
   for(let x=-(y/16%3)*24;x<W;x+=72){
    r(x,y,72,16,fp[3]);r(x+1,y,71,15,fp[rand(3)]);r(x+1,y,71,1,fp[4])
@@ -4950,6 +5042,123 @@ function decor6(c,k,x,y,theme=0,dir=0,state=false,t=0){
  }
  c.restore()
 }
+
+// Separate sprites for the sunroom, bath and reading nook.
+function comforts(c,o,t){
+ const {k,x,y}=o
+ if(!['tea','sidebox','rail','mat','partition','vines','china','hanger'].includes(k))return
+ c.save();c.translate(x,y)
+ const ink='#775253',wood='#bf8870',trim='#e5b39a',milk='#fff5e1',rose='#d98893',sage='#92af89',deep='#527962',blue='#91bdc2',pink='#f5bcc0'
+ let accent=[rose,pink,'#987264',sage,'#9585b4'][o.t]
+ const R=(a,b,w,h,f)=>{c.fillStyle=f;c.fillRect(a,b,w,h)}
+ function box(a,b,w,h,f,line=ink){
+ R(a+1,b,w-2,h,line);R(a,b+1,w,h-2,line);R(a+1,b+1,w-2,h-2,f)
+ R(a+1,b+1,w-2,1,'#fff9e69c');R(a+1,b+h-2,w-2,1,'#78434933')
+ }
+ function bloom(a,b){R(a-1,b-3,3,7,milk);R(a-3,b-1,7,3,milk);R(a,b,2,2,'#efa963')}
+ if(k==='mat'){
+ for(let i=0;i<34;i++){
+ let m=Math.floor(Math.max(0,Math.abs(17-i)-11)**1.5*.55)
+ R(m-34,i-34,68-2*m,1,accent)
+ if(i>=2&&i<32)R(m-32,i-34,64-2*m,1,milk)
+ if(i>=4&&i<30)R(m-30,i-34,60-2*m,1,accent)
+ }
+ for(let a=-26;a<=26;a+=4)for(let b=-29;b<-5;b+=4)R(a,b,2,1,'#fff6db54')
+ for(let a of [-18,0,18])bloom(a,-17)
+ }
+ if(k==='tea'||k==='sidebox'){
+ let tea=k==='tea',w=tea?24:18,v=tea?-19:-26
+ for(let a of [-w+3,w-7])box(a,-15,5,15,wood)
+ box(2-w,v+2,w*2-4,-v-6,wood)
+ if(!tea){box(-15,-21,30,14,milk);box(-4,-15,8,4,trim)}
+ box(-w-1,v-5,2*w+2,12,trim);box(-w-1,v-7,2*w+2,10,milk)
+ R(-w+3,v-4,14,1,'#eed1bc');R(w-10,v-2,7,1,trim)
+ if(tea){R(-7,v-6,14,12,accent);R(-7,v+3,14,1,milk);bloom(0,v-1)}
+ }
+ if(k==='china'){
+ box(-12,-4,24,4,milk)
+ for(let a of [-9,3]){box(a+6,-10,5,6,milk);box(a,-11,9,9,milk);R(a+2,-10,5,2,'#ad6545');R(a+2,-6,5,1,accent)}
+ }
+ if(k==='hanger'){
+ for(let i of [-26,22])box(i,-61,5,61,wood)
+ box(-28,-63,56,6,trim)
+ for(let j=0;j<3;j++){
+ let a=-17+16*j,f=[sage,milk,accent][j]
+ R(a-1,-60,2,7,ink);R(a-6,-54,12,2,wood)
+ box(a-9,-52,19,11,f);box(a-6,-52,13,29,f);box(a-8,-35,17,15,f)
+ R(a-7,-32,15,10,f);R(a-6,-38,13,2,trim);R(a-3,-51,7,3,milk)
+ for(let z=-6;z<7;z+=4)R(a+z,-30,1,8,'#80584336')
+ }
+ box(-28,-11,56,8,trim);box(-16,-17,14,10,accent);box(0,-15,18,8,milk)
+ }
+ if(k==='partition'){
+ for(let i=0;i<66;i+=4)box(-5,i-96,10,31,trim)
+ R(-4,-95,6,84,'#efd0ba')
+ for(let i=0;i<66;i+=7)R(-4,i-91,6,2,wood)
+ box(-6,-99,12,70,milk);box(-6,-36,12,36,trim);box(-7,-39,14,8,milk)
+ }
+ if(k==='rail'||k==='vines'){
+ let w=k==='rail'?25:30
+ box(-w,-40,w*2,6,trim)
+ for(let a of [-w+5,w-9])box(a,-35,4,7,wood)
+ if(k==='rail'){
+ box(-22,-30,44,4,wood)
+ for(let a of [-17,2]){box(a,-32,16,25,a<0?accent:milk);R(a+2,-13,12,2,a<0?milk:accent);R(a+4,-30,2,17,'#ffffff55')}
+ for(let i=0;i<4;i++){let a=-20+11*i;box(a,-53+i%2*4,9,14-i%2*4,[blue,accent,milk,sage][i]);R(a+2,-56+i%2*4,5,4,ink);R(a+2,-47,5,3,milk)}
+ }else{
+ for(let j=-8;j<12;j+=5)box(j,-55+(j+8)%3*2,6,16-(j+8)%3*2,[rose,milk,blue,accent][(j+8)/5])
+ for(let a of [-20,20]){
+ box(a-6,-48,13,9,milk)
+ for(let j=0;j<9;j++){let b=a+Math.round(Math.cos(j*2)*7),d=-51+Math.floor(j/4)*3
+ box(b-3,d-6,7,7,j%2?deep:sage,deep)}
+ bloom(a,-54)
+ for(let i=0;i<7;i++){let b=a+Math.sign(a)*(6+Math.round(Math.sin(i+t/850)*2));R(b,-44+i*5,1,6,deep);box(b+(i%2?-5:0),-41+i*5,6,5,sage,deep)}
+ }
+ }
+ }
+ c.restore()
+}
+function cottage6(c,h,room,list,t,x,y){
+ let R=(a,b,w,v,f)=>{c.fillStyle=f;c.fillRect(a,b,w,v)}
+ const ink='#885e59',wood='#c28f81',edge='#ebc2ac',cream='#fff1db'
+ const outdoor=room===5||room===6
+ R(-95,-84,606,319,'#8f6d6a28');R(-98,-87,603,317,'#8569631f')
+ c.save();c.translate(-88,0);shell6(c,576,208,h.walls[room]||0,h.floors[room]||0,outdoor);c.restore()
+ if(outdoor)return
+ // Recessed bay with a scalloped cornice and boarded eaves.
+ R(56,-106,225,24,ink);R(58,-104,221,20,edge);R(60,-102,217,5,cream)
+ R(64,-97,205,16,wood);R(66,-96,201,15,'#f6e0d2')
+ for(let j=67;j<265;j+=9){R(j,-95,2,12,'#ebc5ba');R(j,-87,8,4,cream)}
+ for(let a of [56,272]){R(a,-106,10,100,ink);R(a+1,-105,8,99,edge);R(a+2,-104,3,94,cream);R(a-1,-16,12,12,wood);R(a,-15,10,5,cream)}
+ for(let a of [-100,488]){
+ R(a-3,-70,18,275,ink);R(a-2,-69,16,273,wood);R(a,-69,11,270,edge);R(a+1,-66,4,268,cream)
+ for(let j of [-71,40,148,198]){R(a-4,j,20,14,ink);R(a-3,j+1,18,10,edge);R(a-2,j+2,16,6,cream);R(a+4,j+3,4,4,wood)}
+ }
+ for(let a of [-97,225]){
+ R(a,218,272,11,ink);R(a+1,218,270,9,wood)
+ for(let i=3;i<269;i+=13)R(a+i,219,10,6,edge)
+ }
+ // The tiled footprint travels with the bathtub.
+ for(let o of list)if(o.k==='tub'){
+ let left=clamp(o.x-60,-87,369),top=clamp(o.y-63,0,118)
+ R(left,top,118,88,'#b9b8a5')
+ for(let j=0;j<8;j++)for(let i=0;i<9;i++){
+ let a=left+i*13,b=top+j*11
+ R(a,b,12,10,(i+j)%2?'#e5efdf':'#f9f5e8');R(a+1,b,11,1,'#fffef1')
+ if(!(i%3||j%3)){R(a+4,b+4,5,1,'#a6c5b6');R(a+6,b+2,1,5,'#a6c5b6')}
+ }
+ R(left,top+88,118,2,wood)
+ }
+ // Sunken doorway, brass latch, bevelled step and hinged garden gate.
+ R(161,208,78,33,ink);R(163,210,74,29,edge);R(171,208,58,29,wood)
+ for(let i=0;i<5;i++)R(173,209+5*i,54,4,i%2?'#e3bbaa':'#f0ceb0')
+ for(let a of [160,226]){R(a,189,14,44,ink);R(a+1,190,12,39,wood);R(a+2,192,8,30,edge);R(a-1,188,16,8,cream)}
+ const open=Math.abs(x-200)<39&&y>164
+ let span=open?12:50
+ for(let i=0;i<span;i++){let b=207+Math.floor(i*(open?1.2:0));R(175+i,b,1,24,ink);R(175+i,b+1,1,21,i%6?'#94af98':'#75947c');R(175+i,b+1,1,3,'#eaf1cf')}
+ R(171+span,219+(open?10:0),4,4,ink);R(171+span,219+(open?10:0),3,3,'#ffe0a1')
+}
+
 
 // Upholstery, carved pine and bathware. Each sprite is anchored at the floor.
 function soft6(c,k,x,y,theme=0,dir=0,front=false){
@@ -5345,7 +5554,7 @@ function wood6(c,k,x,y,theme=0,dir=0,state=false,t=0){
 }
 
 const House=(()=>{
-let x,y,room,draft,sel,cam,photo,zoom,pan,route,seat,slot,previous,idle,idleEnd,undo6,redo6,point6,inside,remote,showroom,show,focus,preferred,drag6,theme=0,category='',search='',favorite=false
+let liftAt=-1000,snackAt=-2000,foodId=0,x,y,room,draft,sel,cam,photo,zoom,pan,route,seat,slot,previous,idle,idleEnd,undo6,redo6,point6,inside,remote,showroom,show,focus,preferred,drag6,theme=0,category='',search='',favorite=false
 const view=()=>showroom?show:draft||((host&&host!==member?.id)?remote:null)||(save.house??=first6())
 const visitor=()=>host&&host!==member?.id
 const stuff=()=>view().placed.filter(o=>o.room===room)
@@ -5358,17 +5567,17 @@ const draw=(c,o,t,front=false)=>{
  c.save()
  if(soft.includes(k))soft6(c,k,x,y,o.t,r,front)
  else if(!front){
- wood6(c,k,x,y,o.t,r,on,t)
+ comforts(c,o,t);wood6(c,k,x,y,o.t,r,on,t)
  decor6(c,k,x,y,o.t,r,on,t)
  }
  c.restore()
 }
 function mount(){
- if(!save.house)save.house=first6()
+ save.house=upgrade6(save.house)
  room=0;x=200;y=150;route=[];seat=-1;slot=0;draft=photo=cam=idle=preferred=drag6=null;previous='';zoom=1;pan=[0,0]
  showroom=!!inside;inside=false
  if(showroom){
- show=first6()
+ show=legacy6()
  show.placed=show.placed.filter(o=>!['tub','basket','lamp','chair'].includes(o.k))
  show.placed.push(...[['shelf',363,60,2],['desk',316,67,2],['lamp',28,135,4],['toy',245,128,1]].map(([k,x,y,t])=>({k,x,y,t,r:0,room:0,on:true})))
  show.placed.find(o=>o.k==='sofa').t=3;show.placed.find(o=>o.k==='bed').t=1
@@ -5389,7 +5598,8 @@ function mount(){
 }
 function controls6(){
  let a=$('#tool6')
- a.innerHTML=showroom?b('shop','가구 도감')+b('out','거리로'):b('rooms',rooms6[room])+(host?b('leave','방문 종료'):b('edit','인테리어'))+b('photo','사진')+b('more','생활')
+ const tool=(id,label,d)=>b(id,svg('<path d="'+d+'"/>')+'<span>'+label+'</span>')
+ a.innerHTML=showroom?b('shop','가구 도감')+b('out','거리로'):tool('rooms',rooms6[room],'M3 21h18M5 20V4h14v16M14 12h1')+(host?b('leave','방문 종료'):tool('edit','인테리어','M4 12V6Q4 4 7 4H17Q20 4 20 6V12M2 10H6V14H18V10H22V19H2ZM5 19v2M19 19v2'))+tool('photo','사진','M2 7H7L9 4H15L17 7H22V20H2ZM16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0')+tool('more','생활','M12 20C-7 8 5 0 12 8C19 0 31 8 12 20Z')
 }
 function clear(){seat=-1;idle=null;route=[];preferred=null;last=clock();slot=0}
 function changeRoom(n){
@@ -5428,8 +5638,11 @@ function tick(t,dt){
  if(!el)return
  if(previous!==mode){
  let p=preferred;previous=mode;clear();target=null
- let k={sleep:'bed',wash:'tub',food:'table'}[mode]
- if(k&&!visitor())occupy(list.find(o=>o.k===k&&o===p)||list.find(o=>o.k===k))
+ game.classList.remove('arriving');let k={sleep:'bed',wash:'tub',food:'table'}[mode]
+ if(k&&!visitor()){
+ const options=list.filter(o=>o.k===k).sort((a,b)=>a===p?-1:b===p?1:Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))
+ for(let o of options){occupy(o);if(seat>=0)break}
+ }
  }
  if(!draft&&!photo&&!pass6(x,y,list)){x=200;y=190;route=[]}
  let [a,b]=roomStick.joy
@@ -5444,7 +5657,7 @@ function tick(t,dt){
  walking=false
  if(!draft&&!photo){
  if(target&&cam&&['ball','toy'].includes(mode)){
- let goal={x:clamp(cam.x+cam.w*target[0]/100,10,390),y:clamp(cam.y+cam.h*target[1]/100-10,6,185)}
+ let goal={x:clamp(cam.x+cam.w*target[0]/100,-76,476),y:clamp(cam.y+cam.h*target[1]/100-10,6,185)}
  route=path(goal)||[];target=null
  }
  let dist=Math.hypot(a,b),speed=dt*(idle?.052:mode?.19:.104)
@@ -5472,36 +5685,64 @@ function tick(t,dt){
  if(!mode)mood=used.k==='bed'?'sleep':['sofa','bench','rug','chair','desk','cushion'].includes(used.k)?'sit':used.k==='plush'?'love':'happy'
  }
  if(t<emoUntil&&!mode)mood=['happy','wiggle','love','happy','pout','love','spark','puff','wiggle','happy','happy','sit','sleep','spark'][+myEmo]
- render($('#pet'),pet,angle,t,walking,mood)
+ const placing=route.length>0&&['sleep','food','wash'].includes(mode)
+ game.classList.toggle('arriving',placing)
+ if(used&&['bed','table','tub'].includes(used.k))angle=0
+ render($('#pet'),pet,angle,t,walking,placing?'':mood,-1,used?.k)
  let W=game.clientWidth,H=game.clientHeight
  if(!W||!H)return
- let care=['wash','food','stroke','sleep'].includes(mode)
- let z=Math.min(W/454,H/(photo?328:draft?405:showroom?345:430))*zoom
- if(!draft&&!photo)z=Math.max(z,Math.min(W/345,H/414))
- if(care)z=H/172
- let w=W/z,v=H/z,ratio=Math.min(devicePixelRatio||1,2,2400/W)
+ const sidePanel=['wash','food'].includes(mode),play=['ball','toy','games'].includes(mode)
+ const care=!placing&&!draft&&!photo&&(sidePanel||mode==='stroke'||mode==='sleep'||play)
+ const subjectX=used?.x??x,subjectY=used?.y??y,left=subjectX>200
+ if(!placing&&sidePanel&&used)game.classList.toggle('careLeft',left)
+ else if(!used)game.classList.remove('careLeft')
+ const sheet=$('#sheet'),panel=sheet.getBoundingClientRect()
+ let scale=Math.min(W/612,H/(draft?432:photo?363:375))*zoom
+ if(!draft&&!photo)scale=Math.min(W/490,H/361)
+ if(care)scale=Math.min(H/(play?270:mode==='stroke'?179:188),Math.max(120,W-(sidePanel?panel.width:0))/146)
+ if(used&&!care&&!idle&&!photo&&!draft)scale*=1.22
+ const smooth=cam&&!photo&&!draft?1-Math.exp(-dt/130):1
+ let z=(cam?.z||0)*(1-smooth)+scale*smooth
+ let w=W/z,v=H/z,ratio=Math.min(devicePixelRatio||1,2,2200/W)
  if(el.width!==Math.round(W*ratio)||el.height!==Math.round(H*ratio)){el.width=Math.round(W*ratio);el.height=Math.round(H*ratio)}
- let cx=200,cy=62
- if(draft)cy=60
- if(care){cx=(used?.x??x)+(['wash','food'].includes(mode)?.19:0)*w;cy=(used?.y??y)-24}
- else if(!draft&&!photo){cx+=clamp((x-200)*.56,-Math.max(0,222-w/2),Math.max(0,222-w/2));cy+=clamp((y-100)*.5,-Math.max(0,166-v/2),Math.max(0,166-v/2))}
- let smooth=cam&&!photo&&!draft&&Math.abs(cam.z-z)<.01?1-Math.exp(-dt/105):1
- cam={x:(cam?.x||0)*(1-smooth)+(cx+pan[0]-w/2)*smooth,y:(cam?.y||0)*(1-smooth)+(cy+pan[1]-v/2)*smooth,w,h:v,z}
+ let cx=200,cy=67
+ const follow=(value,lo,hi,span)=>span>=hi-lo?(lo+hi)/2:clamp(value,lo+span/2,hi-span/2)
+ if(!draft&&!photo){
+ cx=follow(subjectX,-105,505,w);cy=follow(subjectY-37,-107,241,v)
+ if(care){
+ let safe=sidePanel?panel.width+W*.04:0
+ const shift=(game.classList.contains('careLeft')?-1:1)*safe/(2*z)
+ const face=subjectY-(used?.k==='bed'?39:used?.k==='table'?53:used?.k==='tub'?36:24)
+ const pad=Math.min(86,(W-safe)/z*.29)
+ cx=clamp(follow(subjectX+shift,-101,501,w),subjectX+shift-pad*.50,subjectX+shift+pad*.50)
+ cy=clamp(follow(face+(sidePanel?0:panel.height/(2*z)),-103,227,v),face-15,face+23)
+ }
+ }
+ let blend=(prior,goal)=>prior+(goal-prior)*smooth
+ cam={x:blend(cam?cam.x+cam.w/2:cx,cx+pan[0])-w/2,y:blend(cam?cam.y+cam.h/2:cy,cy+pan[1])-v/2,w,h:v,z}
  const c=el.getContext('2d')
- c.setTransform(z*ratio,0,0,z*ratio,-cam.x*z*ratio,-cam.y*z*ratio);c.imageSmoothingEnabled=false
- c.fillStyle='#b8876d';c.fillRect(cam.x-1,cam.y-1,w+2,v+2)
- c.fillStyle='#c89879'
- for(let i=Math.floor(cam.x/24)*24;i<cam.x+w;i+=24)for(let j=Math.floor(cam.y/24)*24;j<cam.y+v;j+=24){
- c.fillRect(i,j,12,12);c.fillRect(i+12,j+12,12,12)}
- shell6(c,400,208,h.walls[room]||0,h.floors[room]||0,room===5||room===6)
+ c.setTransform(z*ratio,0,0,z*ratio,Math.round(-cam.x*z*ratio),Math.round(-cam.y*z*ratio));c.imageSmoothingEnabled=false
+ c.fillStyle='#e5d2cf';c.fillRect(cam.x-2,cam.y-2,w+4,v+4)
+ cottage6(c,h,room,list,t,x,y)
  const queue=[],add=(d,fn)=>queue.push({d,fn})
  for(let o of list){
- let up=top6(o,list),depth=!dims6(o)[1]?-100+(o.k==='curtain'?1:0):o.k==='rug'?-80:up?up.y+.5:o.y
+ let up=top6(o,list),depth=!dims6(o)[1]?-100+(o.k==='curtain'?1:0):cloth6(o)?-80:up?up.y+.5:o.y
  if(o.k==='window'&&!list.some(p=>p.k==='curtain'&&p.on&&Math.abs(o.x-p.x)<42)){
  c.fillStyle='#fffbd94d';c.beginPath();c.moveTo(o.x-31,0);c.lineTo(o.x+31,0);c.lineTo(o.x+78,85);c.lineTo(o.x+16,85);c.fill()
  }
- add(depth,()=>{c.save();if(draft&&o===h.placed[sel])c.globalAlpha=.68;draw(c,o,t);c.restore()})
- add(depth+.9,()=>draw(c,o,t,true))
+ let [ow,oh]=dims6(o)
+ if(oh&&!up&&!cloth6(o)){
+ c.fillStyle='#70495b20';c.fillRect(o.x-ow/2+2,o.y-oh+4,ow,oh)
+ c.fillStyle='#68475215';c.fillRect(o.x-ow/2+5,o.y-4,ow-6,9)
+ }
+ const fade=care&&used&&o!==used&&depth>used.y&&Math.abs(o.x-used.x)<ow/2+22&&o.y-used.y<78
+ for(let front of [false,true])if(!front||soft.includes(o.k))add(depth+(front?.9:0),()=>{
+ c.save()
+ if(fade)c.globalAlpha=.23
+ if(draft&&o===h.placed[sel])c.globalAlpha=.64
+ if(o.k==='bed'&&front&&used===o)c.translate(0,Math.round(Math.sin(t/580)))
+ draw(c,o,t,front);c.restore()
+ })
  }
  if(showroom){
  let npc=show.npc??=actor({},mascot,'')
@@ -5513,23 +5754,26 @@ function tick(t,dt){
  if(o){
  let pair=['bench','sofa','table'].includes(o.k)
  if(['bench','sofa','bed','chair','tub','rug','cushion','table'].includes(o.k)){
- px=o.x+(o.r?4:pair?n?18:-18:0);py=o.y-(o.k==='bed'?16:o.k==='tub'?8:o.k==='rug'?20:o.k==='table'?32:o.r&&n?36:10)
+ px=o.x+(o.k==='table'&&!host?0:o.r?4:pair?n?19:-19:0)
+ py=o.y-(o.k==='bed'?14:o.k==='tub'?17:o.k==='rug'?20:o.k==='table'?(o.r?52:36):o.r&&n?36:10)
  depth=o.y+(o.k==='table'?-.1:.25)
  }
  }
+ const size=58
+ if(self&&t-liftAt<670)py-=Math.round(8*Math.abs(Math.sin((t-liftAt)/670*Math.PI*2)))
  if(self){
- pos=[(px-cam.x)*100/w,(py-cam.y)*100/v]
- animal.style.cssText='left:'+pos[0]+'%!important;top:'+pos[1]+'%!important;width:'+44*z+'px!important;height:'+44*z+'px!important'
- if($('#above .suds'))place($('#above .suds'),...pos)
+ game.classList.toggle('atTable',o?.k==='table');pos=[(px-cam.x)*100/w,(py-cam.y)*100/v]
+ animal.style.cssText='left:'+pos[0]+'%!important;top:'+pos[1]+'%!important;width:'+size*z+'px!important;height:'+size*z+'px!important'
+
  }
  if(draft)return
  add(depth,()=>{
- c.fillStyle='#65373238';c.fillRect(px-13,py-4,26,5)
- c.drawImage(canvas,Math.round(px)-22,Math.round(py)-44,44,44)
- if(o&&['desk','shelf','books'].includes(o.k))wood6(c,'books',px,py-1,2)
+ if(!o||cloth6(o)){c.fillStyle='#65373238';c.fillRect(px-15,py-5,30,5)}
+ c.drawImage(canvas,Math.round(px)-29,Math.round(py)-58,size,size)
+ if(o&&['desk','shelf','books'].includes(o.k)){c.fillStyle='#865f55';c.fillRect(px-12,py-17,24,12);c.fillStyle='#fff0cc';for(let dx of [-11,1])c.fillRect(px+dx,py-17,10,9)}
  if(o?.k==='scope'){c.fillStyle='#fffad3';c.font='bold 14px sans-serif';c.fillText('✦  ·  ✧',px-15,py-46)}
  if(o&&['plant','flowers'].includes(o.k)&&!idle){c.fillStyle='#7bc4d9';for(let i=0;i<3;i++)c.fillRect(px+i*4-5,py-38+(i*6+t/90)%18,2,4)}
- if(host)caption(c,actor6,px,py,44,t)
+ if(host)caption(c,actor6,px,py,size,t)
  if(o?.k==='tub')for(let i=0;i<8;i++){
  c.fillStyle=i%2?'#fffef4':'#c9eeed';let by=py-8-(t/150+i*5)%21
  c.fillRect(px+(i%2?1:-1)*(14+i),by,3,3)
@@ -5537,17 +5781,37 @@ function tick(t,dt){
  if(o?.k==='plush')soft6(c,'plush',px,py+3,o.t)
  
  })
+  if(o?.k==='table'||o?.k==='tub'||o?.k==='plush'){
+ const colors=(self?pet:actor6.pet).c
+ add(o.y+1,()=>{
+ let handY=py-(o.k==='table'?10:o.k==='tub'?8:11)
+ if(o.k==='table'&&self&&mode==='food'){
+ const age=t-snackAt,biting=age>=0&&age<1300
+ if(choice>=0&&!biting)c.drawImage(ecoArt(choice),px-9,py-5,18,18)
+ if(biting){const s=18-4*Math.floor(age/410);handY-=Math.round(5*Math.abs(Math.sin(age/130)));c.drawImage(ecoArt(foodId),px-s/2,handY-s/2,s,s)}
+ }
+ for(let i of [-1,1]){
+ let a=px+i*(o.k==='tub'?13:9)
+ c.fillStyle='#734e50';c.fillRect(a-4,handY-2,8,5);c.fillRect(a-3,handY-3,6,7)
+ c.fillStyle=colors[5];c.fillRect(a-3,handY-1,6,3);c.fillRect(a-2,handY-2,4,5)
+ }
+ })
+ }
  }
  if(host)for(let a of trip.actors.values()){
  if(a===trip.hero||a.room!==room)continue
  a.x+=(a.tx-a.x)*.3;a.y+=(a.ty-a.y)*.3
- a.pose=a.emotion===''?null:a.emotion;render(a.canvas,a.pet,a.dir,t,a.moving,a.homePose)
+ a.pose=a.emotion===''?null:a.emotion;render(a.canvas,a.pet,a.dir,t,a.moving,a.homePose,-1,h.placed[a.fid]?.k)
  person(a.canvas,a.x,a.y,h.placed[a.fid],a.slot,false,a)
  }
  person($('#pet'),x,y,used,slot,true,host&&trip.hero)
- if(used?.k==='table'&&choice>=0&&mode==='food')add(used.y+.6,()=>c.drawImage(ecoArt(choice),used.x-10,used.y-48,20,20))
+
  queue.sort((a,b)=>a.d-b.d).forEach(p=>p.fn())
- if(list.some(o=>o.k==='curtain'&&o.on)||mode==='sleep'){c.fillStyle=mode==='sleep'?'#3327487d':'#66435233';c.fillRect(-10,-92,420,310)}
+ if(mode==='sleep'&&!placing){
+ const light=c.createRadialGradient(subjectX,subjectY-45,24,subjectX,subjectY-45,164)
+ light.addColorStop(0,'#faf2d90d');light.addColorStop(1,'#343a6a70')
+ c.fillStyle=light;c.fillRect(-104,-106,608,354)
+ }else if(list.some(o=>o.k==='curtain'&&o.on)){c.fillStyle='#67537629';c.fillRect(-100,-104,600,345)}
  for(let o of list)if(o.k==='lamp'&&o.on){let g=c.createRadialGradient(o.x,o.y-32,0,o.x,o.y-32,58);g.addColorStop(0,'#fff5ab73');g.addColorStop(1,'#ffdc9200');c.fillStyle=g;c.fillRect(o.x-58,o.y-90,116,116)}
  if(host&&!draft)drawSpeech(c,t)
  else if(photo?.names){c.font='bold 9px sans-serif';c.fillStyle='#633f31';c.textAlign='center';c.fillText(save.name,cam.x+w*pos[0]/100,cam.y+v*pos[1]/100-46)}
@@ -5596,7 +5860,7 @@ function record(before){
 }
 function toolbar(){
  let o=draft?.placed[sel]
- let tools=b('minus','−')+b('plus','＋')+b('center','전체')
+ let tools=b('minus','−')+b('plus','＋')+b('center','전체')+(draft&&!room?b('sample','추천 배치'):'')
  $('#edit6').innerHTML=photo?tools+b('names','이름',photo.names)+(host?b('talk','대화',photo.talk):'')+b('capture','촬영',true)+b('back','닫기'):
  '<div>'+b('inventory','가구 꺼내기',true)+b('rooms',rooms6[room])+b('undo','취소 ↶')+b('redo','다시 ↷')+b('cancel','나가기')+b('apply','저장',true)+'</div><div>'+tools+(o?'<strong>'+types6[o.k][0]+'</strong>'+(side6.includes(o.k)?b('rotate','회전'):'')+b('store','보관'):'<small>가구를 끌어 옮겨 봐</small>')+'</div>'
 }
@@ -5611,7 +5875,7 @@ function start(e){
  let match=stuff().filter(o=>{
  let [w,h]=dims6(o)
  return Math.abs(a-o.x)<=w/2&&b<=o.y+3&&b>=o.y-(h?Math.max(h,o.k==='rug'?h:32):66)
- }).sort((p,q)=>(q.k==='rug'?-90:q.y)-(p.k==='rug'?-90:p.y))
+ }).sort((p,q)=>(cloth6(q)?-90:q.y)-(cloth6(p)?-90:p.y))
  let m=match.find(p=>p.k==='curtain'&&Math.abs(a-p.x)>23)||match[0]
  sel=draft.placed.indexOf(m);toolbar()
  }
@@ -5717,7 +5981,7 @@ function act6(id){
  if(k==='buy')return purchase('furniture',{kind:v,t},()=>catalog(true))
  if(k==='expand'){
  const preview=()=>{let l=h.level
- modal('우리 집 · Lv.'+l,'<p>'+rooms6.slice(0,limits6[l]).join(' · ')+'</p>'+(l===5?'모든 공간을 열었어.':'<p>새로운 공간 · '+rooms6.slice(limits6[l],limits6[l+1]).join(' + ')+'</p><p>공간마다 400 × 208</p>'+b('extend',prices.expand[l-1]+' 코인으로 확장',true)))}
+ modal('우리 집 · Lv.'+l,'<p>'+rooms6.slice(0,limits6[l]).join(' · ')+'</p>'+(l===5?'모든 공간을 열었어.':'<p>새로운 공간 · '+rooms6.slice(limits6[l],limits6[l+1]).join(' + ')+'</p><p>공간마다 576 × 208</p>'+b('extend',prices.expand[l-1]+' 코인으로 확장',true)))}
  return member?trade('view',{},preview):preview()
  }
  if(k==='extend')return ask('주택 확장',prices.expand[h.level-1]+' 코인을 사용해 새 공간을 열까?',()=>purchase('extend',{price:prices.expand[h.level-1]},()=>act6('rooms')))
@@ -5733,6 +5997,12 @@ function act6(id){
  if(k==='stars'){favorite=!favorite;return catalog()}
  if(k==='fav'){let old=copy(draft);draft.favs=draft.favs.includes(v)?draft.favs.filter(f=>f!==v):[...draft.favs,v];record(old);return catalog()}
  if(k==='add')return add(v,t)
+ if(k==='sample')return ask('추천 배치','거실만 새 기본 배치로 바꿀까? 기존 거실 가구는 보관함에 남고 저장 전에는 되돌릴 수 있어.',()=>{
+ let old=copy(draft)
+ draft.placed=draft.placed.filter(p=>p.room!==0)
+ for(let o of first6().placed)if(count(draft,sku6(o))<draft.owned[sku6(o)])draft.placed.push(o)
+ sel=-1;record(old)
+ })
  if(k==='apply')return purchase('layout',{plan:draft},finish)
  if(k==='cancel')return ask('편집 종료','변경 사항을 버리고 나갈까?',finish)
  if(k==='undo'||k==='redo'){
@@ -5746,8 +6016,9 @@ function act6(id){
  if(k==='store'){draft.placed.splice(sel,1);sel=-1}
  record(old)
 }
-return {mount,tick,action:act6,clear,sync:h=>{remote=h},motion:()=>({area:'visit',visit:true,x,y,dir:angle,moving:walking,room,fid:route.length?-1:seat,slot,homePose:mood})}
+return {bounce:()=>liftAt=clock(),bite:i=>{snackAt=clock();foodId=i},mount,tick,action:act6,clear,sync:h=>{remote=h},motion:()=>({area:'visit',visit:true,x,y,dir:angle,moving:walking,room,fid:route.length?-1:seat,slot,homePose:mood})}
 })()
+
 
 
 
