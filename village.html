@@ -999,7 +999,8 @@ function plate(i){
  return '<img class="econIcon" src="'+badgeArt.get(i)+'" alt="">'
 }
 const eb=(id,label,on=false)=>btn('econ:'+id,label,on?'on':'')
-const walletText=()=>pic(14)+save.life.coins
+function walletCoins(){return member?.unlimited?'∞':save.life.coins}
+const walletText=()=>pic(14)+walletCoins()
 const owned=i=>stock(save.life,i)
 const mstate=()=>save.life.market||{items:{},wear:[],picked:{},book:{}}
 const groupOf=i=>i<7||i===11?'음식':[7,12,13].includes(i)?'생활용품':i<10?'장난감':i===10?'가구':i===16?'선물':i<20?'낚시 도구':i<32?'물고기':i<50?'채집':i>=55&&i<=59&&i!==58?'의상':'액세서리'
@@ -1084,7 +1085,7 @@ function shelves(type='bag',target='',selected){
  if(input){
  const validate=()=>{let n=+input.value
  if(!isGift)$('#total').textContent='총 '+n*price+'코인'
- view.querySelector('button').disabled=!Number.isInteger(n)||n<1||n>max||purchase&&save.life.coins<n*price}
+ view.querySelector('button').disabled=!Number.isInteger(n)||n<1||n>max||purchase&&!member?.unlimited&&save.life.coins<n*price}
  input.oninput=validate;validate()
  }
  refreshShop=(cmd,j)=>{
@@ -1210,6 +1211,7 @@ function ecoEffects(c,a,x,y,t){
  }
  if(a.fx?.until>now)c.drawImage(ecoArt(a.fx.i),x-14,y-68-Math.sin(Math.min(1,(a.fx.until-now)/2300)*Math.PI)*10,28,28)
 }
+
 
 
 const brewNames={hot:'머그컵',ice:'아이스컵',plate:'접시',scoop:'얼음',milk:'우유',water:'물',soda:'탄산수',berry:'딸기청',lemon:'레몬청',peach:'복숭아티',chocolate:'초코',vanilla:'바닐라',cream:'휘핑',drizzle:'드리즐',fruit:'딸기',slice:'레몬',strawberrySauce:'딸기소스',shot:'샷',steam:'스팀밀크',cake:'딸기 케이크',cocoaCake:'초코 케이크',cookie:'쿠키',sandwich:'샌드위치',bread:'허니브레드',sauce:'캐러멜',filter:'필터',grinder:'분쇄',tamper:'탬핑',machine:'머신',pitcher:'피처',trash:'폐기',bell:'제공'}
@@ -2505,13 +2507,13 @@ function mountRoom(){
 function hud(){
  if(!$('#level'))return
  let l=save.life
- $('#level').textContent='Lv.'+l.level+' · '+l.xp+'xp';$('#coins').textContent=l.coins
+ $('#level').textContent='Lv.'+l.level+' · '+l.xp+'xp';$('#coins').textContent=walletCoins()
  document.querySelectorAll('.meter').forEach((el,i)=>{el.querySelector('b').style.width=l.stats[i]+'%';el.title=statNames[i]+' '+Math.round(l.stats[i])})
  if($('#nap'))$('#nap').textContent='에너지 '+Math.round(l.stats[3])+' / 100　+'+Math.floor(l.restGain)
 }
 function report(wallet){
  let l=save.life
- if(wallet)return modal('여우코인',pic(14)+'<h2>'+l.coins+'개</h2>'+l.ledger.slice().reverse().map(r=>'<p>'+new Date(r.at).toLocaleDateString('ko-KR')+'　'+(r.id==='welcome'?'입주 선물':'거래')+' '+(r.amount>0?'+':'')+r.amount+'</p>').join(''))
+ if(wallet)return modal('여우코인',pic(14)+'<h2>'+walletCoins()+'개</h2>'+l.ledger.slice().reverse().map(r=>'<p>'+new Date(r.at).toLocaleDateString('ko-KR')+'　'+(r.id==='welcome'?'입주 선물':'거래')+' '+(r.amount>0?'+':'')+r.amount+'</p>').join(''))
  modal('함께한 지 '+Math.max(1,dayKey(Date.now())-dayKey(l.born)+1)+'일','<div class="stats">'+statNames.map((n,j)=>'<div>'+pic(statIcons[j])+n+'<b>'+Math.round(l.stats[j])+' / 100</b></div>').join('')+'<div>'+pic(20)+'Lv.'+l.level+'<b>경험치 '+l.xp+' / '+balance.level+'</b></div><div>'+pic(11)+'친밀도<b>'+l.bond+'</b></div></div><p>놀이 보상은 6초에 한 번, 하루 최대 24번이야. 오늘 '+(l.playDate===dayKey(Date.now())?l.plays:0)+'번 받았어.</p>')
 }
 function panel(title,body,exit=true){
@@ -2723,6 +2725,7 @@ window.addEventListener('storage',e=>{
  if(!fresh||valid(fresh)){baseline=JSON.stringify(fresh);save=fresh;title();toast('다른 창의 저장 내용을 불러왔어.')}
  }
 })
+
 
 
 
@@ -6043,7 +6046,7 @@ function catalog(buy=false){
  for(let k of Object.keys(types6))if(k!=='quilt')for(let t=0;t<5;t++)card({k,t})
  $('#cards6').innerHTML=s||'<p>해당하는 가구가 없어.</p>'
  }
- modal(buy?'여우닝 가구점 · '+save.life.coins+' 코인':'가구 보관함','<section class="list6"><div>'+(buy?b('living','테마 컬렉션'):'')+'<input placeholder="가구·테마 검색" id="search6"><select id="group6">'+groups.map((v,i)=>i===1&&!buy?'':'<option value="'+i+'">'+v+'</option>').join('')+'</select>'+(buy?'<select id="theme6"><option value="-1">모든 테마</option>'+[...themes6,...living7.map(a=>a.name)].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select>':b('stars','★',favorite))+'</div><div id="cards6"></div></section>')
+ modal(buy?'여우닝 가구점 · '+walletCoins()+' 코인':'가구 보관함','<section class="list6"><div>'+(buy?b('living','테마 컬렉션'):'')+'<input placeholder="가구·테마 검색" id="search6"><select id="group6">'+groups.map((v,i)=>i===1&&!buy?'':'<option value="'+i+'">'+v+'</option>').join('')+'</select>'+(buy?'<select id="theme6"><option value="-1">모든 테마</option>'+[...themes6,...living7.map(a=>a.name)].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select>':b('stars','★',favorite))+'</div><div id="cards6"></div></section>')
  $('#group6').value=category||0;$('#group6').onchange=e=>{category=+e.target.value;if(category===1){category=0;return living()}cards()}
  $('#search6').value=search;$('#search6').oninput=e=>{search=e.target.value;cards()}
  if(buy){$('#theme6').value=theme;$('#theme6').onchange=e=>{theme=+e.target.value;cards()}}
@@ -6124,7 +6127,7 @@ function shift7(h,before,index,dx,dy){
 function request7(mode){
  let s=set7,q=quote7(save.house,s.id,mode,pick7),left=save.life.coins-q.cost
  charge7={kind:'kit',t:s.id,mode,code:pick7,price:q.cost}
- modal(mode==='one'?stock7.get(pick7).data[0]:s.name,'<section class="pay7">'+(mode==='one'?thumb(stock7.get(pick7).o):'')+'<p>구매 '+q.items.length+'종 · 컬렉션 보유 '+q.owned+'종</p><p>정상가 '+q.total+' − 할인 '+q.discount+' = <b>'+q.cost+' 코인</b></p><p>잔액 '+save.life.coins+' → '+(left<0?-left+' 코인 부족':left+' 코인')+'</p>'+b('look:'+s.id,'돌아가기')+(left>=0?b('pay','구매 확정',true):'')+'</section>')
+ modal(mode==='one'?stock7.get(pick7).data[0]:s.name,'<section class="pay7">'+(mode==='one'?thumb(stock7.get(pick7).o):'')+'<p>구매 '+q.items.length+'종 · 컬렉션 보유 '+q.owned+'종</p><p>정상가 '+q.total+' − 할인 '+q.discount+' = <b>'+q.cost+' 코인</b></p><p>잔액 '+walletCoins()+' → '+(member?.unlimited?'∞':left<0?-left+' 코인 부족':left+' 코인')+'</p>'+b('look:'+s.id,'돌아가기')+(member?.unlimited||left>=0?b('pay','구매 확정',true):'')+'</section>')
 }
 function cmd7(k,v){
  if(k==='living')return living()
@@ -6877,6 +6880,7 @@ function fabric7(c,i,rose,x,y,on=false,t=0){
  }
  c.drawImage(cv,Math.round(x)-64,Math.round(y)-82)
 }
+
 
 
 
