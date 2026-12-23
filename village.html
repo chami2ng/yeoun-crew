@@ -652,6 +652,16 @@ dialog .covers7 canvas,dialog .stage7 canvas{width:100%;max-width:none;display:b
 dialog .stage7 canvas{width:min(100%,84dvh)}
 @media(max-height:480px){dialog .stage7 canvas{width:min(100%,77dvh)}.covers7 canvas{max-width:62dvh!important}.covers7 strong{font-size:16px}.covers7 button{padding:6px}.folio7 small{letter-spacing:0}.folio7 .bar7{gap:3px}}
 dialog .stage7 canvas{pointer-events:auto!important;cursor:grab}
+.slots10>div{display:flex;align-items:center;gap:5px;min-height:43px;border-bottom:1px dashed #b29476}
+.slots10>div b{color:#566745;font-size:14px}
+.slots10>div span{flex:1;font-size:12px;line-height:1.35}
+.slots10 button{font-size:12px;min-height:34px;padding:4px 8px;white-space:nowrap;touch-action:pan-y}
+@media(max-height:480px){
+#game.arrange6 #edit6>div{max-width:94%;gap:3px;overflow-x:auto;touch-action:pan-x}
+#game.arrange6 #edit6 button{padding:4px 7px;min-height:34px}
+#edit6 strong{font-size:11px;max-width:20vw;text-overflow:ellipsis;overflow:hidden}
+}
+
 
 
 
@@ -4905,6 +4915,7 @@ function plan7(h,id,room=0){
 }
 function small7(o){if(spec9(o))return small6.includes(o.k)&&o.t!==527;return item7(o)?item7(o).group===2||o.k==="cushion"||['mirror','quilt'].includes(o.k)||o.k==='lamp'&&dims6(o)[0]<=28:small6.includes(o.k)}
 function surface9(p){
+ if(p.t===528)return 19
  let side=p.r%2
  return ({desk:side?47:30,table:side?47:30,tea:side?47:22,sofa:side?33:16,bench:side?33:16,stove:side?36:29,vanity:side?36:30,dresser:side?36:34,shelf:side?38:39,sidebox:side?30:26})[p.k]||20
 }
@@ -4939,7 +4950,7 @@ function bounds9(x,y,w,d,walk=false){
 }
 function dim9(o){
  const [w,d]=meta7(o).slice(1,3)
- if(!(o.r%2))return [w,d]
+ if(o.t===528||!(o.r%2))return [w,d]
  return o.k==='bed'?[90,44]:o.k==='tub'?[46,58]:o.k==='chair'?[38,26]:[42,Math.round(w*.68)]
 }
 function fits9(o,list){
@@ -5019,6 +5030,7 @@ function remodel9(h){
  put('frame',2,-132,211)
  g(7,-185,-8)
 }
+
 
 
 
@@ -5784,9 +5796,9 @@ async function slots9(slot,stamp){
  const a=await send('design9',slot?{slot,stamp,plan:scene9(draft),edit:draft.edit}:{})
  if(!a||!draft||draft!==heldDraft)return
  if(slot)toast(slot+'번에 저장했어.')
- modal('비밀 정원 · 배치 기록','<section class="book6">'+b('restore9','리모델링 전')+b('reset9','정원 원본')+'<p>불러온 배치는 편집 화면에서 저장해야 적용돼.</p>'+Array.from({length:10},(_,j)=>{
+ modal('비밀 정원 · 배치 기록','<section class="book6 slots10">'+b('restore9','리모델링 전')+b('reset9','정원 원본')+'<p>불러온 배치는 편집 화면에서 저장해야 적용돼.</p>'+Array.from({length:10},(_,j)=>{
  let n=j+1,z=a.slots.find(f=>f.slot===n)
- return '<p>'+n+' · '+(z?new Date(z.stamp).toLocaleDateString('ko-KR')+' '+b('load9:'+n,'불러오기'):'빈 슬롯')+b('store9:'+n+':'+(z?.stamp||0),'기록')+'</p>'
+ return '<div><b>'+String(n).padStart(2,'0')+'</b><span>'+(z?new Date(z.stamp).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'빈 슬롯')+'</span>'+(z?b('load9:'+n,'불러오기'):'')+b('store9:'+n+':'+(z?.stamp||0),z?'덮어쓰기':'기록')+'</div>'
  }).join('')+'</section>')
 }
 function load9(plan){
@@ -5931,7 +5943,7 @@ function tick(t,dt){
  if(t<emoUntil&&!mode)mood=['happy','wiggle','love','happy','pout','love','spark','puff','wiggle','happy','happy','sit','sleep','spark'][+myEmo]
  const placing=route.length>0&&['sleep','food','wash'].includes(mode)
  game.classList.toggle('arriving',placing)
- if(used&&garden())angle=used.r;else if(used&&['bed','table','tub'].includes(used.k))angle=0
+ if(used&&garden())angle=used.r===2&&['bed','tub','table'].includes(used.k)?0:used.r;else if(used&&['bed','table','tub'].includes(used.k))angle=0
  render($('#pet'),pet,angle,t,walking,placing?'':mood,-1,used?.k)
  let W=game.clientWidth,H=game.clientHeight
  if(!W||!H)return
@@ -5981,7 +5993,8 @@ function tick(t,dt){
  c.fillStyle='#70495b20';c.fillRect(o.x-ow/2+2,o.y-oh+4,ow,oh)
  c.fillStyle='#68475215';c.fillRect(o.x-ow/2+5,o.y-4,ow-6,9)
  }
- if(garden()&&up?.k==='bed'&&up.r&&o.k==='quilt')continue
+ if(garden()&&up?.k==='bed'&&up.r&&o.k==='quilt'&&!draft)continue
+ if(garden()&&up===used&&used?.k==='table'&&mode==='food'&&Math.abs(o.x-up.x)<14)continue
  if(up&&up===used&&used?.k==='bed'&&o.k!=='quilt'&&Math.abs(o.x-up.x)<24)continue
  const fade=care&&used&&o!==used&&up!==used&&depth>used.y&&Math.abs(o.x-used.x)<ow/2+22&&o.y-used.y<78
  for(let front of [false,true])if(!front||soft.includes(o.k))add(depth+(front?.9:0),()=>{
@@ -5989,7 +6002,16 @@ function tick(t,dt){
  if(fade)c.globalAlpha=.23
  if(draft&&o===h.placed[sel])c.globalAlpha=.64
  if(o.k==='bed'&&front&&used===o||o.k==='quilt'&&up&&up===used)c.translate(0,Math.round(Math.sin(t/580)))
- draw(c,o,t,front);c.restore()
+ draw(c,o,t,front)
+ if(garden()&&o.r&&front&&o.k==='bed'&&o===used){
+ const {r,box,flower,milk}=gardenInk(c)
+ const xx=o.x-(o.r%2?(o.r===3?-18:18):0)
+ const yy=o.y-(o.r===2?33:26)
+ box(xx-19,yy,38,11,item7(o)?.id===1?'#d59994':'#b1b58a','#93665c')
+ for(let j=-17;j<18;j+=4)r(xx+j,yy+1,3,3,milk)
+ flower(xx,yy+6,'#e1a78a')
+ }
+ c.restore()
  })
  }
  if(showroom){
@@ -6011,8 +6033,14 @@ function tick(t,dt){
  if(o&&garden()&&o.r){
  const sign=o.r===3?-1:1
  if(o.k==='bed'||o.k==='tub'){px=o.x-(o.k==='bed'&&o.r%2?sign*18:0);py=o.y-(o.r===2?21:14)}
- if(o.k==='table'){px=o.x+(o.r%2?-sign*25:0);py=o.y-(o.r===2?0:25);depth=o.y+.2}
- if(['sofa','bench','chair'].includes(o.k)){px=o.x+(o.r%2?sign*4:0);py=o.y-(o.r===2?3:o.k==='chair'?8:n?37:10);if(o.r===2)depth=o.y+1}
+ if(o.k==='table'){
+ px=o.x+(o.r%2?-sign*25:host?n?19:-19:0)
+ py=o.y-(o.r===2?0:host?n?40:11:25);depth=o.y+.2
+ }
+ if(['sofa','bench','chair'].includes(o.k)){
+ px=o.x+(o.r%2?sign*4:host&&o.k!=='chair'?(n?18:-18):0)
+ py=o.y-(o.r===2?14:o.k==='chair'?8:host?n?37:10:23)
+ }
  }
  const size=58
  if(self&&t-liftAt<670)py-=Math.round(8*Math.abs(Math.sin((t-liftAt)/670*Math.PI*2)))
@@ -6125,7 +6153,7 @@ function coords(e){
  return [cam.x+(e.clientX-r.left)/cam.z,cam.y+(e.clientY-r.top)/cam.z]
 }
 function start(e){
- if(!cam||(!photo&&!draft)||drag6)return
+ if(!cam||(!photo&&!draft)||drag6||marketBusy)return
  let [a,b]=coords(e)
  if(draft){
  let m=hit7(stuff(),a,b)||stuff().find(o=>o.k==='curtain'&&Math.abs(a-o.x)<42&&b<0)
@@ -6341,11 +6369,14 @@ function act6(id){
  if(k==='plus'||k==='minus'||k==='center'){zoom=k==='center'?1:clamp(zoom+(k==='plus'?.25:-.25),.75,3);if(k==='center')pan=[0,0];return}
  if(host)return
  if(k==='edit'){if(showroom||mode)return;return beginEdit()}
- if(!draft)return
+ if(!draft||marketBusy)return
  if(draft.original9&&member?.unlimited){
  if(k==='slots9')return slots9()
  if(k==='store9')return t?ask('배치 덮어쓰기',v+'번의 기록을 교체할까?',()=>slots9(+v,t)):slots9(+v,0)
- if(k==='load9')return send('design9',{slot:+v}).then(a=>load9(a?.plan))
+ if(k==='load9'){
+ const current=draft
+ return send('design9',{slot:+v}).then(a=>{if(current===draft&&dialog.open)load9(a?.plan)})
+ }
  if(k==='restore9')return load9(draft.original9)
  if(k==='reset9'){let seed=first6();remodel9(seed);return load9({...scene9(seed),placed:[...seed.placed,...draft.placed.filter(o=>o.room)],walls:[0,...draft.walls.slice(1)],floors:[0,...draft.floors.slice(1)],favs:draft.favs})}
  }
@@ -6370,25 +6401,38 @@ function act6(id){
  let old=copy(draft)
  if(k==='rotate'){
  let o=draft.placed[sel]
- if(garden()){o.r=(o.r+1)%4;o.g9=true
+ if(garden()){o.r=(o.r+1)%4;o.g9=!!o.r
  const prev=old.placed[sel]
  const props=old.placed.map((p,j)=>top6(p,old.placed)===prev?j:-1).filter(j=>j>=0).sort((a,b)=>old.placed[a].x-old.placed[b].x||old.placed[a].y-old.placed[b].y)
  function rotateProps(){
  if(!['desk','table','stove','vanity','dresser','sofa','bench','tea','sidebox','shelf'].includes(o.k))return
- const vertical=o.r%2,dy=surface9(o)
+ const vertical=o.t!==528&&o.r%2,dy=surface9(o)
+ if(o.k==='shelf'&&o.t===510&&!vertical){
+ props.forEach((j,i)=>{let p=draft.placed[j];p.x=o.x+(i%2?16:-16);p.y=o.y-[65,39,7][Math.floor(i/2)%3]})
+ return
+ }
+ const sizes=props.map(j=>dims6(draft.placed[j])[vertical?1:0])
+ const length=sizes.reduce((a,b)=>a+b,0)
+ const gap=Math.max(0,Math.min(3,Math.floor((dims6(o)[vertical?1:0]-length)/Math.max(1,props.length-1))))
+ let offset=-(length+gap*(props.length-1))/2
  props.forEach((j,i)=>{
- let p=draft.placed[j],step=i-(props.length-1)/2
- p.x=Math.round(o.x+(vertical?0:step*(dims6(o)[0]-4)/props.length))
- p.y=Math.round(o.y-dy+(vertical?step*12:0))
+ let p=draft.placed[j],step=offset+sizes[i]/2
+ offset+=sizes[i]+gap
+ p.x=Math.round(o.x+(vertical?0:step))
+ p.y=Math.round(o.y-dy+(vertical?step:0))
  })
  }
  rotateProps()
- if(!fits9(o,draft.placed)){
+ function legal(){
+ return fits9(o,draft.placed)&&props.every(j=>top6(draft.placed[j],draft.placed)===o&&fits9(draft.placed[j],draft.placed))
+ }
+ if(!legal()){
  outer:for(let n=4;n<=56;n+=4)for(let dx of [0,n,-n])for(let dy of [n,-n,0]){
  shift7(draft,old,sel,dx,dy);rotateProps()
- if(fits9(o,draft.placed))break outer
+ if(legal())break outer
  }
  }
+ if(!legal()){draft=old;return toast('회전할 공간이 부족해. 위의 소품을 잠시 옮겨 줘.')}
  }else o.r^=1
  }
  if(k==='store'){
@@ -7124,8 +7168,10 @@ function gardenFloor(c,h){
  c.drawImage(gardenFloor.im,-250,-112)
 }
 function drawGarden(c,o,time,front){
- const {x,y,r:dir=0,k,on}=o,i=o.t-500,s=spec9(o),side=dir%2
+ const {x,y,k,on}=o,i=o.t-500,s=spec9(o)
+ let dir=o.r||0,side=dir%2
  if(!s&&!dir)return false
+ if(i===28)dir=0
  const {r,box,flower,vine,pot,ink,rim,wood,lit,milk,gold,leaf,sage}=gardenInk(c)
  const [w,d]=dim9(o),a=-w/2
  c.save();c.translate(x,y);if(dir===3)c.scale(-1,1)
@@ -7135,19 +7181,117 @@ function drawGarden(c,o,time,front){
  for(let u of [a+3,2]){box(u,-18,w/2-5,12,color,rim);r(u+4,-15,3,3,gold)}
  }
  if(front&&!(k==='bed'||k==='tub'||k==='chair'||k==='sofa'||k==='bench')){}
- else if(dir===2&&k!=='bed'&&k!=='tub'&&k!=='table'&&k!=='desk'&&k!=='tea'){
- if(!front||['chair','sofa','bench'].includes(k)){legs();box(a,-d-20,w,d+14,wood);box(a+3,-d-17,w-6,d+8,sage);for(let u=a+7;u<-a-5;u+=10)r(u,-d-16,2,d+6,leaf)}
- }else if(side&&['sofa','chair','bench'].includes(k)){
- c.translate(0,0);soft6(c,k,0,0,3,1,front)
- }else if(dir&&['bed','tub'].includes(k)){
- let bed=k==='bed',v=bed?'#c99686':'#9ccbc2'
- if(!front){legs();box(a,-d-8,w,d+4,bed?wood:lit);box(a+2,-d-6,w-4,d-3,milk);box(a+5,-d-3,w-10,d-10,v)
+ else if(dir&&['bed','tub'].includes(k)){
+ const bed=k==='bed',rose=item7(o)?.id===1
+ const trim=rose?'#94594e':wood, fabric=rose?'#d19a94':o.t===3?sage:'#ce9c88'
+ const round=(x,y,w,h,n,color)=>{
+ for(let j=0;j<h;j++){
+ const edge=Math.min(j,h-j-1),cut=edge<n?Math.round(n-Math.sqrt(n*n-(n-edge)**2)):0
+ r(x+cut,y+j,w-cut*2,1,color)
+ }}
+ const band=(y,bg)=>{
+ round(a,y,w,15,7,ink);round(a+1,y+1,w-2,13,6,bg)
+ r(a+7,y+1,w-14,1,milk)
+ }
  if(bed){
- box(side?a+5:-20,-d,side?24:40,21,milk)
- for(let u=side?a+34:a+6;u<-a-4;u+=12)flower(u,-d+7,'#d78375')
- for(let j=a+2;j<-a-2;j+=4)r(j,-25,3,4,milk)
- }else{box(a+6,-d-17,4,17,gold);box(a+7,-d-17,10,4,gold)}}
- else{box(a,-20,w,16,bed?wood:milk);box(a,-22,w,5,bed?lit:'#d2e6d8');if(bed)for(let j=a+9;j<-a-6;j+=14)flower(j,-13,'#eea992')}
+ if(!front){
+ legs();box(a,-d-6,w,d-2,trim)
+ if(side){
+ box(a,-d-14,7,d+9,trim);box(a,-d-18,7,6,gold)
+ box(-a-6,-d-8,6,d,trim)
+ }
+ round(a+4,-d-4,w-8,d-7,4,milk)
+ const start=side?a+24:a+4
+ round(start,-d-4,-a-start-4,d-7,5,fabric)
+ for(let j=-d;j<-15;j+=11)for(let u=start+7;u<-a-6;u+=14){
+ r(u-4,j+2,9,2,leaf);flower(u,j,'#bd6c68')
+ }
+ if(side){
+ for(let j=-d;j<-12;j+=4)r(start,j,4,3,milk)
+ round(a+6,-d,17,d-14,4,'#e6c9ae');round(a+7,1-d,15,d-19,4,milk)
+ }else{
+ round(-21,-32,42,17,5,'#d9b69d');round(-20,-31,40,14,5,milk)
+ }
+ }else{
+ box(a,-18,w,12,trim)
+ box(a+3,-17,w-6,6,lit)
+ for(let u=a+5;u<-a-4;u+=6)r(u,-15,3,2,trim)
+ for(let u of [a,-a-6]){box(u,-23,6,23,rim);box(u,-25,6,5,gold)}
+ if(!side)for(let u=-a-6;u>0;u--){
+ const y=-19-Math.round(5*Math.cos(u*Math.PI/w))
+ r(1-u,y,2*u,1,ink);r(1-u,y+1,2*u,3,lit)
+ }
+ }
+ }else{
+ if(!front){
+ for(let u of [a+6,-a-12])box(u,-9,6,9,gold)
+ round(a,-d-13,w,d+5,10,ink);round(a+1,-d-12,w-2,d+3,9,milk)
+ round(a+4,-d-10,w-8,d-3,8,'#729c94')
+ round(a+5,-d-7,w-10,d-7,7,'#a2d8ca')
+ for(let j=0;j<8;j++)r(a+8+(j*11)%(w-23),-d+2+(j*7)%(d-12),6,1,'#ddfff2')
+ const u=side?a+5:-8
+ box(u,-d-20,5,20,gold);box(u,-d-22,15,5,gold);box(u+11,-d-20,4,7,lit)
+ }else{
+ band(-18,'#e1d5b8');band(-23,milk)
+ r(a+6,-19,w-12,2,'#e8c899')
+ flower(0,-15,'#dc9e95')
+ }
+ }
+ }else if(dir===2&&['sofa','bench','chair'].includes(k)){
+ if(!front){
+ legs();box(a,-d-5,w,d-1,wood);box(a+2,-d-4,w-4,d-5,k==='bench'?lit:sage)
+ }else{
+ if(k==='sofa'){
+ box(a,-31,w,27,leaf);box(a+2,-30,w-4,23,sage)
+ box(a+4,-28,w-8,19,'#9ca87c',leaf)
+ for(let u=a+9;u<-a-4;u+=11){r(u,-21,2,2,leaf);r(u,-19,2,1,lit)}
+ box(a+1,-7,w-2,4,wood)
+ }else{
+ const panel=wood
+ box(a,-22,w,17,panel)
+ for(let u=a+4;u<-a-7;u+=8)box(u,-20,6,13,k==='sofa'?'#b2bb90':lit,rim)
+ box(a,-24,w,5,lit)
+ for(let u of [a,-a-5])box(u,-25,5,24,rim)
+ }
+ }
+ }else if(dir===2&&['shelf','dresser','sidebox','vanity','stove'].includes(k)){
+ if(!front){
+ const tall=k==='shelf'||k==='vanity',height=tall?70:41
+ legs();box(a,-height,w,height-5,rim);box(a+2,-height+4,w-4,height-12,wood)
+ for(let j=a+6;j<-a-4;j+=9){r(j,-height+5,1,height-15,rim);r(j+1,-height+6,1,height-17,lit)}
+ box(a,-height-2,w,7,lit)
+ if(k==='stove'){box(a+2,-height,w-4,12,milk);for(let j of [-13,9])box(j,-39,10,9,ink)}
+ else if(tall)box(a+2,-37,w-4,4,lit)
+ }
+ }else if(side&&['sofa','chair','bench'].includes(k)){
+ soft6(c,k,0,0,o.t<5?o.t:item7(o)?.id?2:3,1,front)
+ if(i===29&&front){box(-16,-18,33,9,sage);flower(-1,-14,'#d8807c')}
+ }else if(dir&&k==='shelf'){
+ legs();box(a,-d-34,w,d+28,rim)
+ box(a+3,-d-31,w-6,d+22,wood)
+ for(let j=0;j<3;j++){
+ let y=-d-27+20*j
+ for(let u=0;u<5;u++){
+ const size=10+(j*7+u*3)%7
+ box(a+7+u*6,y+16-size,6,size,['#b76859',lit,sage,'#d49f8e',milk][(j+u)%5]);r(a+8+u*6,y+12,4,1,gold)
+ }
+ box(a+4,y+16,w-6,4,lit)
+ }
+ box(a,-d-33,7,d+27,wood);box(a-1,-d-36,w+2,6,lit)
+ }else if(dir&&k==='vanity'){
+ legs();box(a,-d-13,w,d+7,'#ecc9b0');box(a-1,-d-18,w+2,d,milk)
+ box(a+2,-d-12,5,d-1,rim)
+ for(let j=-19;j<=19;j++){
+ const u=Math.round(8*Math.sqrt(1-j*j/361))
+ r(a+7-u,-d-17+j,2*u+1,1,rim)
+ if(u>2)r(a+9-u,-d-17+j,2*u-3,1,j%13<3?'#f5ebe2':'#b8c9c2')
+ }
+ box(a+5,-17,w-10,10,milk);r(-2,-14,4,3,gold)
+ }else if(dir&&k==='desk'&&item7(o)){
+ legs();box(a,-d-15,w,d+3,rim)
+ box(a,-d-19,w,d,wood);box(a+1,-d-17,w-2,d-4,'#ac7b65',rim)
+ for(let u=a+5;u<-a-4;u+=7)r(u,-d-14,1,d-10,'#926552')
+ box(a+2,-17,w-4,12,wood);r(-2,-13,4,3,gold)
  }else if(dir&&['desk','table','tea'].includes(k)){
  wood6(c,k==='tea'?'table':k,0,0,3,dir%2,on,time);if(dir===2)box(a,-17,w,10,wood)
  }else if(dir){if(!front){
@@ -7157,7 +7301,7 @@ function drawGarden(c,o,time,front){
  if(i===16){box(-8,-d-14,24,d-9,milk);box(-5,-d-12,18,d-14,'#98bbb7');box(-10,-d-18,6,8,gold)}
  else for(let j of [-d-15,-d+4]){box(-5,j,16,14,ink);box(-3,j+2,12,10,rim);box(-1,j+4,8,6,ink)}
  }
- if(k==='shelf'||k==='vanity'){box(a,-d-40,10,d+35,wood);for(let j=0;j<3;j++)box(a+11,-d-31+j*15,25,4,lit)}
+
  }}
  else if(i===0){
  for(let j=-40;j<40;j++){
@@ -7202,6 +7346,7 @@ function drawGarden(c,o,time,front){
  else{box(-9,-7,18,7,milk);r(-7,-5,14,2,i===31?'#bc7362':sage)}
  c.restore();return true
 }
+
 
 
 
